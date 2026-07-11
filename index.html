@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аудит финансовой отчётности — тренажёр</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16233f;
+    --ink-soft:#3f4d6b;
+    --slate:#6b768c;
+    --hairline:#dfe3ec;
+    --paper:#ffffff;
+    --paper-tint:#f7f8fb;
+    --gold:#a9803f;
+    --gold-soft:#f3ead9;
+    --good:#256a4c;
+    --good-bg:#eaf5ef;
+    --bad:#a13b32;
+    --bad-bg:#faeceb;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  /* ---------- top seal bar ---------- */
+  .seal-bar{
+    width:100%;
+    border-bottom:1px solid var(--hairline);
+    background:var(--paper);
+    position:sticky;
+    top:0;
+    z-index:20;
+  }
+  .seal-bar-inner{
+    max-width:760px;
+    margin:0 auto;
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .seal-mark{
+    width:30px;height:30px;
+    border:1.5px solid var(--gold);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    font-family:'Source Serif 4',serif;
+    font-weight:700;
+    font-size:13px;
+    color:var(--gold);
+  }
+  .seal-title{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:var(--slate);
+    flex:1;
+  }
+  .seal-title b{color:var(--ink);font-weight:500;}
+  .progress-track{
+    width:100%;
+    height:2px;
+    background:var(--hairline);
+    position:relative;
+  }
+  .progress-fill{
+    position:absolute;left:0;top:0;bottom:0;
+    background:var(--gold);
+    width:0%;
+    transition:width .35s ease;
+  }
+
+  /* ---------- layout shell ---------- */
+  .shell{
+    width:100%;
+    max-width:760px;
+    padding:0 24px 80px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ---------- intro screen ---------- */
+  .intro{
+    padding-top:64px;
+    display:flex;
+    flex-direction:column;
+    gap:28px;
+  }
+  .intro .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+  .intro h1{
+    font-family:'Source Serif 4',serif;
+    font-weight:700;
+    font-size:40px;
+    line-height:1.15;
+    margin:0;
+    color:var(--ink);
+  }
+  .intro p.lead{
+    font-size:16px;
+    line-height:1.6;
+    color:var(--ink-soft);
+    margin:0;
+    max-width:56ch;
+  }
+  .intro-stats{
+    display:flex;
+    gap:0;
+    border-top:1px solid var(--hairline);
+    border-bottom:1px solid var(--hairline);
+  }
+  .stat{
+    flex:1;
+    padding:18px 0;
+    border-right:1px solid var(--hairline);
+  }
+  .stat:last-child{border-right:none;}
+  .stat b{
+    display:block;
+    font-family:'Source Serif 4',serif;
+    font-size:26px;
+    color:var(--ink);
+  }
+  .stat span{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--slate);
+  }
+  .intro-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:13px 26px;
+    border-radius:var(--radius);
+    border:1.5px solid var(--ink);
+    background:var(--ink);
+    color:#fff;
+    cursor:pointer;
+    transition:opacity .15s ease, transform .1s ease;
+  }
+  .btn:hover{opacity:.85;}
+  .btn:active{transform:scale(.98);}
+  .btn.ghost{
+    background:transparent;
+    color:var(--ink);
+    border:1.5px solid var(--hairline);
+  }
+  .btn.ghost:hover{border-color:var(--ink);}
+  .btn.small{padding:9px 16px;font-size:13px;}
+  .btn[disabled]{opacity:.35;cursor:not-allowed;}
+
+  .toggle-row{
+    display:flex;align-items:center;gap:10px;
+    font-size:13px;color:var(--ink-soft);
+    font-family:'Inter',sans-serif;
+  }
+  .switch{
+    width:34px;height:20px;border-radius:20px;
+    background:var(--hairline);
+    position:relative;cursor:pointer;
+    transition:background .15s ease;
+    flex-shrink:0;
+  }
+  .switch.on{background:var(--gold);}
+  .switch .dot{
+    position:absolute;top:2px;left:2px;
+    width:16px;height:16px;border-radius:50%;
+    background:#fff;
+    transition:left .15s ease;
+    box-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  .switch.on .dot{left:16px;}
+
+  /* ---------- quiz screen ---------- */
+  .quiz-screen{display:none;flex-direction:column;flex:1;}
+  .quiz-screen.active{display:flex;}
+
+  .qmeta{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding-top:28px;
+    margin-bottom:6px;
+  }
+  .qnum{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    color:var(--gold);
+    text-transform:uppercase;
+  }
+  .qjump-btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.06em;
+    color:var(--slate);
+    background:none;border:none;cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    padding:0;
+  }
+  .qtext{
+    font-family:'Source Serif 4',serif;
+    font-weight:600;
+    font-size:23px;
+    line-height:1.42;
+    color:var(--ink);
+    margin:6px 0 30px;
+    white-space:pre-line;
+  }
+
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .option{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:16px 18px;
+    border:1.5px solid var(--hairline);
+    border-radius:var(--radius);
+    background:var(--paper);
+    cursor:pointer;
+    text-align:left;
+    font-family:'Inter',sans-serif;
+    transition:border-color .12s ease, background .12s ease;
+  }
+  .option:hover{border-color:var(--ink-soft);}
+  .option .letter{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    font-weight:500;
+    width:24px;height:24px;
+    border:1.5px solid var(--slate);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    color:var(--ink-soft);
+    margin-top:1px;
+  }
+  .option .otext{
+    font-size:15px;
+    line-height:1.55;
+    color:var(--ink);
+    white-space:pre-line;
+    padding-top:2px;
+  }
+  .option .mark{
+    margin-left:auto;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:16px;
+    flex-shrink:0;
+    padding-top:2px;
+  }
+
+  .option.selected{border-color:var(--ink);}
+  .option.correct{border-color:var(--good);background:var(--good-bg);}
+  .option.correct .letter{border-color:var(--good);color:var(--good);}
+  .option.correct .otext{color:var(--good);}
+  .option.wrong{border-color:var(--bad);background:var(--bad-bg);}
+  .option.wrong .letter{border-color:var(--bad);color:var(--bad);}
+  .option.wrong .otext{color:var(--bad);}
+  .option.locked{cursor:default;}
+  .option.dim{opacity:.55;}
+
+  .feedback{
+    margin-top:18px;
+    padding:14px 16px;
+    border-radius:var(--radius);
+    font-size:13.5px;
+    line-height:1.5;
+    font-family:'Inter',sans-serif;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.good{background:var(--good-bg);color:var(--good);border:1px solid #cfe6da;}
+  .feedback.bad{background:var(--bad-bg);color:var(--bad);border:1px solid #f0d4d1;}
+  .feedback.unknown{background:var(--paper-tint);color:var(--slate);border:1px solid var(--hairline);}
+
+  .nav-row{
+    margin-top:auto;
+    padding-top:32px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .nav-left,.nav-right{display:flex;gap:10px;}
+
+  /* ---------- jump grid overlay ---------- */
+  .overlay{
+    position:fixed;inset:0;
+    background:rgba(22,35,63,.4);
+    display:none;
+    align-items:flex-start;
+    justify-content:center;
+    z-index:50;
+    padding:60px 20px;
+    overflow-y:auto;
+  }
+  .overlay.show{display:flex;}
+  .jump-panel{
+    background:var(--paper);
+    border-radius:var(--radius);
+    max-width:640px;
+    width:100%;
+    padding:26px;
+    box-shadow:0 20px 60px rgba(22,35,63,.25);
+  }
+  .jump-panel h3{
+    font-family:'Source Serif 4',serif;
+    margin:0 0 4px;
+    font-size:19px;
+  }
+  .jump-legend{
+    display:flex;gap:16px;margin:10px 0 18px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--slate);
+  }
+  .jump-legend span{display:flex;align-items:center;gap:6px;}
+  .jump-legend i{width:9px;height:9px;border-radius:2px;display:inline-block;}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(38px,1fr));
+    gap:6px;
+  }
+  .gcell{
+    aspect-ratio:1;
+    border:1.5px solid var(--hairline);
+    border-radius:2px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    background:var(--paper);
+  }
+  .gcell:hover{border-color:var(--ink);}
+  .gcell.cur{border-color:var(--ink);border-width:2px;font-weight:600;}
+  .gcell.ok{background:var(--good-bg);border-color:#bfe0cd;color:var(--good);}
+  .gcell.no{background:var(--bad-bg);border-color:#eec7c2;color:var(--bad);}
+  .jump-close{
+    margin-top:18px;width:100%;
+  }
+
+  /* ---------- results screen ---------- */
+  .results{display:none;flex-direction:column;padding-top:64px;gap:26px;}
+  .results.active{display:flex;}
+  .results .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);
+  }
+  .results h1{
+    font-family:'Source Serif 4',serif;
+    font-size:36px;margin:0;
+  }
+  .score-row{
+    display:flex;gap:0;
+    border-top:1px solid var(--hairline);
+    border-bottom:1px solid var(--hairline);
+  }
+  .score-row .stat b{font-size:30px;}
+  .rescan-list{display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+  .rescan-item{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:12px 14px;
+    border:1px solid var(--hairline);
+    border-radius:var(--radius);
+    cursor:pointer;
+    font-size:13.5px;
+  }
+  .rescan-item:hover{border-color:var(--ink-soft);}
+  .rescan-item .rq{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--bad);
+    flex-shrink:0;
+    padding-top:2px;
+  }
+  .rescan-item .rtext{color:var(--ink-soft);line-height:1.5;}
+
+  footer{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    color:var(--slate);
+    text-align:center;
+    padding:26px 0 10px;
+  }
+
+  @media(max-width:600px){
+    .intro h1{font-size:30px;}
+    .qtext{font-size:19px;}
+    .nav-row{flex-wrap:wrap;}
+  }
+
+  /* ---------- auth screen ---------- */
+  .auth-screen{display:none;flex-direction:column;padding-top:64px;gap:22px;max-width:420px;}
+  .auth-screen.active{display:flex;}
+  .auth-tabs{display:flex;gap:0;border-bottom:1.5px solid var(--hairline);}
+  .auth-tab{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:14px;
+    padding:10px 4px;margin-right:24px;
+    background:none;border:none;cursor:pointer;
+    color:var(--slate);border-bottom:2px solid transparent;
+    margin-bottom:-1.5px;
+  }
+  .auth-tab.active{color:var(--ink);border-bottom-color:var(--gold);}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--slate);
+  }
+  .field input{
+    font-family:'Inter',sans-serif;font-size:15px;
+    padding:12px 14px;border:1.5px solid var(--hairline);border-radius:var(--radius);
+    outline:none;color:var(--ink);background:var(--paper);
+  }
+  .field input:focus{border-color:var(--ink);}
+  .auth-msg{
+    font-size:13.5px;line-height:1.5;padding:12px 14px;border-radius:var(--radius);
+    display:none;
+  }
+  .auth-msg.show{display:block;}
+  .auth-msg.bad{background:var(--bad-bg);color:var(--bad);border:1px solid #f0d4d1;}
+  .auth-msg.good{background:var(--good-bg);color:var(--good);border:1px solid #cfe6da;}
+
+  /* ---------- top bar user info ---------- */
+  .user-chip{
+    display:none;
+    align-items:center;gap:10px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--slate);
+  }
+  .user-chip.show{display:flex;}
+  .user-chip .u-email{color:var(--ink-soft);}
+  .user-chip button{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;
+    background:none;border:none;color:var(--slate);
+    text-decoration:underline;cursor:pointer;padding:0;
+  }
+  .admin-link{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold);
+    text-decoration:underline;cursor:pointer;background:none;border:none;padding:0;
+  }
+
+  /* ---------- admin screen ---------- */
+  .admin-screen{display:none;flex-direction:column;padding-top:48px;gap:20px;}
+  .admin-screen.active{display:flex;}
+  .admin-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .admin-table th{
+    text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    letter-spacing:.05em;text-transform:uppercase;color:var(--slate);
+    padding:8px 10px;border-bottom:1.5px solid var(--hairline);
+  }
+  .admin-table td{
+    padding:10px 10px;border-bottom:1px solid var(--hairline);color:var(--ink-soft);
+    vertical-align:top;
+  }
+  .admin-table tr:hover td{background:var(--paper-tint);}
+  .badge{
+    display:inline-block;padding:2px 8px;border-radius:20px;
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  }
+  .badge.ok{background:var(--good-bg);color:var(--good);}
+  .badge.mid{background:var(--gold-soft);color:var(--gold);}
+  .badge.none{background:var(--paper-tint);color:var(--slate);}
+</style>
+</head>
+<body>
+
+<div class="seal-bar">
+  <div class="seal-bar-inner">
+    <div class="seal-mark">ГА</div>
+    <div class="seal-title" id="barTitle"><b>Аудит финансовой отчётности</b> · тренажёр подготовки</div>
+    <button class="admin-link" id="adminLinkBtn" style="display:none;">Админ-панель</button>
+    <div class="user-chip" id="userChip">
+      <span class="u-email" id="userEmail"></span>
+      <button id="logoutBtn">выйти</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="shell">
+
+  <!-- AUTH -->
+  <div class="auth-screen active" id="authScreen">
+    <div class="eyebrow">Тестовые вопросы по АФО (Аудит финансовой отчётности)</div>
+    <h1 style="font-family:'Source Serif 4',serif;font-weight:700;font-size:28px;margin:0;">Вход в личный кабинет</h1>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin">Войти</button>
+      <button class="auth-tab" id="tabRegister">Регистрация</button>
+    </div>
+
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com">
+    </div>
+    <div class="field">
+      <label>Пароль</label>
+      <input type="password" id="authPassword" autocomplete="current-password" placeholder="не менее 6 символов">
+    </div>
+
+    <div class="auth-msg" id="authMsg"></div>
+
+    <div class="intro-actions">
+      <button class="btn" id="authSubmitBtn">Войти</button>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="intro" id="intro">
+    <div class="eyebrow">ТРЕНАЖЁР ПО МСА</div>
+    <h1>Тестовые вопросы по АФО<br>(Аудит финансовой отчётности)</h1>
+
+    <div class="intro-stats">
+      <div class="stat"><b id="statTotal">—</b><span>вопросов всего</span></div>
+      <div class="stat"><b id="statBlocks">—</b><span>блоков по 20</span></div>
+      <div class="stat"><b>1</b><span>верный ответ</span></div>
+    </div>
+
+    <div id="resumeBox" style="display:none; border:1.5px solid var(--gold); background:var(--gold-soft); border-radius:var(--radius); padding:16px 18px;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); margin-bottom:6px;">Есть незавершённая попытка</div>
+      <div id="resumeText" style="font-size:14px; color:var(--ink-soft); margin-bottom:12px;"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn small" id="resumeBtn">Продолжить →</button>
+        <button class="btn ghost small" id="discardBtn">Начать заново, стереть сохранённое</button>
+      </div>
+    </div>
+
+    <div class="intro-actions">
+      <button class="btn" id="startBtn">Начать тренировку</button>
+      <div class="toggle-row">
+        <div class="switch" id="shuffleSwitch"><div class="dot"></div></div>
+        <span>перемешать порядок вопросов</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz-screen" id="quizScreen">
+    <div class="qmeta">
+      <div class="qnum" id="qCounter">Вопрос 1 из 200</div>
+      <button class="qjump-btn" id="jumpOpenBtn">все вопросы</button>
+    </div>
+    <div class="qtext" id="qText"></div>
+    <div class="options" id="optionsBox"></div>
+    <div class="feedback" id="feedback"></div>
+
+    <div class="nav-row">
+      <div class="nav-left">
+        <button class="btn ghost small" id="prevBtn">← Назад</button>
+      </div>
+      <div class="nav-right">
+        <button class="btn small" id="nextBtn" disabled>Далее →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK RESULTS (после каждых 20 вопросов) -->
+  <div class="results" id="blockResults">
+    <div class="eyebrow" id="blockEyebrow">Итог блока</div>
+    <h1 id="blockHeadline">Блок 1 из 10 пройден</h1>
+    <div class="score-row">
+      <div class="stat"><b id="blockCorrect">0</b><span>верно</span></div>
+      <div class="stat"><b id="blockWrong">0</b><span>неверно</span></div>
+      <div class="stat"><b id="blockPct">0%</b><span>результат блока</span></div>
+    </div>
+    <div>
+      <div class="qnum" style="margin-bottom:10px;">ошибки в этом блоке</div>
+      <div class="rescan-list" id="blockRescanList"></div>
+    </div>
+    <div class="intro-actions">
+      <button class="btn" id="nextBlockBtn">Следующий блок →</button>
+      <button class="btn ghost" id="stopHereBtn">Остановиться здесь</button>
+    </div>
+  </div>
+
+  <!-- RESULTS (финальный итог по всем вопросам) -->
+  <div class="results" id="results">
+    <div class="eyebrow">Итог тренировки</div>
+    <h1 id="resultsHeadline">Готово</h1>
+    <div class="score-row">
+      <div class="stat"><b id="resCorrect">0</b><span>верно</span></div>
+      <div class="stat"><b id="resWrong">0</b><span>неверно</span></div>
+      <div class="stat"><b id="resPct">0%</b><span>результат</span></div>
+    </div>
+    <div>
+      <div class="qnum" style="margin-bottom:10px;">вопросы с ошибкой</div>
+      <div class="rescan-list" id="rescanList"></div>
+    </div>
+    <div class="intro-actions">
+      <button class="btn" id="restartBtn">Пройти заново</button>
+      <button class="btn ghost" id="reviewMistakesBtn">Повторить только ошибки</button>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="admin-screen" id="adminScreen">
+    <div class="eyebrow">Только для владельца</div>
+    <h1 style="font-family:'Source Serif 4',serif;font-weight:700;font-size:30px;margin:0;">Кто зарегистрирован и как проходит</h1>
+    <div id="adminMsg" style="font-size:13.5px;color:var(--slate);"></div>
+    <div style="overflow-x:auto;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>Зарегистрирован</th>
+            <th>Текущий прогресс</th>
+            <th>Последняя попытка</th>
+          </tr>
+        </thead>
+        <tbody id="adminTableBody"></tbody>
+      </table>
+    </div>
+    <div class="intro-actions">
+      <button class="btn ghost" id="adminBackBtn">← Назад к тесту</button>
+      <button class="btn ghost small" id="adminRefreshBtn">Обновить</button>
+    </div>
+  </div>
+
+</div>
+
+<footer>АФО · ТЕСТОВЫЕ ВОПРОСЫ 2024 · 200 ВОПРОСОВ</footer>
+
+<!-- JUMP OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="jump-panel">
+    <h3>Все вопросы</h3>
+    <div class="jump-legend">
+      <span><i style="background:var(--paper);border:1.5px solid var(--hairline);"></i>не пройден</span>
+      <span><i style="background:var(--good-bg);border:1.5px solid #bfe0cd;"></i>верно</span>
+      <span><i style="background:var(--bad-bg);border:1.5px solid #eec7c2;"></i>ошибка</span>
+    </div>
+    <div class="grid" id="jumpGrid"></div>
+    <button class="btn ghost jump-close" id="jumpCloseBtn">Закрыть</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<script id="quizDataScript" type="application/json">[{"n":1,"q":"Приближенное значение денежной величины при отсутствии точного способа ее измерения. Данный термин используется для обозначения величины, оцениваемой по справедливой стоимости, в случае неопределенности оценки, а также для обозначения других величин, которые требуют оценки - это","opts":["Дисконтированная стоимость","Первичные оценки","Расчетные оценки","Справедливая стоимость"],"c":2},{"n":2,"q":"Исходные бухгалтерские проводки и подтверждающие документы, такие как платежные поручения и выписки об электронном перечислении денежных средств, счета, контракты, главная книга и вспомогательные журналы аналитического учета, журнальные проводки и иные корректировки, внесенные в финансовую отчетность, которые не отражаются в стандартных журнальных проводках, а также такие документы, как рабочие расчеты и сводные таблицы, подтверждающие распределение затрат, прочие расчеты, сверки и раскрытие информации - это (глоссарий МСА 2009)","opts":["Первичные документы","Данные бухгалтерского учета","Основа финансовой отчетности","Данные финансовой отчетности"],"c":1},{"n":3,"q":"Оценка финансовой информации на основе изучения закономерных взаимосвязей, как между финансовой, так и нефинансовой информацией - это (глоссарий МСА 2009)","opts":["Аналитическая процедура","Инспектирование","Запрос","Пересчет"],"c":0},{"n":4,"q":"Эталонные показатели, используемые для оценки или измерения предмета изучения, а также там, где это возможно, для представления и раскрытия информации. (глоссарий МСА 2009)","opts":["Элементы финансовой отчетности","Данные бухгалтерского учета","Расчетные оценки","Критерии"],"c":3},{"n":5,"q":"Дата, на которую все отчеты, которые составляют финансовую отчетность, включая соответствующие примечания, были подготовлены, и лица, наделенные соответствующими полномочиями, объявили о том, что они несут ответственность за такую финансовую отчетность","opts":["Отчетная дата","Дата регистрации финансовой отчетности","Дата финансовой отчетности","Дата утверждения финансовой отчетности"],"c":3},{"n":6,"q":"Дата окончания последнего периода, охваченного финансовой отчетностью (глоссарий МСА 2009)","opts":["Отчетная дата","Дата утверждения финансовой отчетности","Дата регистрации финансовой отчетности","Дата финансовой отчетности"],"c":3},{"n":7,"q":"Недостаток в системе внутреннего контроля существует, когда:","opts":["Средство контроля, необходимое для предотвращения или обнаружения и исправления искажений в финансовой отчетности на своевременной основе, отсутствует","Средство контроля разработано, внедрено и используется таким образом, что оно  способно предотвратить или обнаружить и исправить искажения в финансовой отчетности на своевременной основе","Средство контроля разработано, внедрено и используется таким образом, что оно не способно предотвратить или обнаружить и исправить искажения в финансовой отчетности на своевременной основе, или оно отсутствует","Средство контроля разработано, внедрено и используется таким образом, что оно не способно предотвратить или обнаружить и исправить искажения в финансовой отчетности на своевременной основе"],"c":2},{"n":8,"q":"Различие между информацией, на которую запрашивается подтверждение или которая содержится в записях объекта аудита, и информацией, предоставленной подтверждающей стороной – это","opts":["Запрос","Отклонение","Внешнее подтверждение","Средство контроля, необходимое для предотвращения или обнаружения и исправления искажений в финансовой отчетности на своевременной основе, отсутствует"],"c":1},{"n":9,"q":"Аудиторское доказательство, полученное аудитором в виде прямого письменного ответа третьей стороны(подтверждающая сторона)на бумажном и, электронном, или каком- либо другом носителе.","opts":["Внешнее подтверждение","Инспектирование","Отклонение","Оценка"],"c":0},{"n":10,"q":"Действие аудитора, заключающееся в поиске информации, как финансового, так и нефинансового характера, у осведомленных лиц внутри субъекта или за его пределами.","opts":["Внешнее подтверждение","Инспектирование","Оценка","Запрос"],"c":3},{"n":11,"q":"Проверка внутренних или внешних записей или документов на бумажном ли, электронном, или каком-либо ином носителе, или  физическойая проверка актива - это:","opts":["Оценка","Запрос","Внешнее подтверждение","Инспектирование"],"c":3},{"n":12,"q":"Расхождение между суммой, классификацией, представлением или раскрытием какой-либо статьи финансовой отчетности и суммой, классификацией, представлением или раскрытием, которое требуется в отношении такой статьи в соответствии с применимой основой представления финансовой отчетности:","opts":["Запрос","Внешнее подтверждение","Инспектирование","Искажение"],"c":3},{"n":13,"q":"Оценка системы внутреннего контроля организации осуществляется для:","opts":["верно все вышеперечисленное","обеспечения основы для идентификации и оценки рисков существенных искажений на уровне финансовой отчетности и на уровне утверждений","определения способности продолжать деятельность и возможности банкротства организации","получения общей информации об организации"],"c":1},{"n":14,"q":"Аудит финансовой отчетности- это:","opts":["оценка финансовой информации на основе изучения закономерных взаимосвязей, как между финансовой, так и нефинансовой информацией","независимое проведение государственным аудитором процедур или контрольных действий (которые были первоначально выполнены руководством или персоналом аудируемого лица в рамках системы внутреннего контроля аудируемого лица), осуществляемых как вручную, так и с применением компьютерных методов проведения аудита","оценка достоверности, обоснованности финансовой отчетности, бухгалтерского учета и финансового состояния объекта государственного аудита","проверка внутренних или внешних записей или документов на бумажном, электронном носителе, или в физической проверке актива"],"c":2},{"n":15,"q":"Какой орган проводит аудит консолидированной финансовой отчетности республиканского бюджета","opts":["Уполномоченный орган внутреннего государственного аудит и финансового контроля","Ревизионные комиссии","Высшая аудитоская палата РК  и уполномоченный орган внутреннего государственного аудит и финансового контроля","Высшая аудиторская палата Республики Казахстан"],"c":3},{"n":16,"q":"Какой орган проводит аудит консолидированной финансовой отчетности администраторов республиканских бюджетных программ и государственных учреждений","opts":["Высшая аудиторская палата Республики Казахстан","Уполномоченный орган внутреннего государственного аудит и финансового контроля","Высшая аудитоская палата РК  и уполномоченный орган внутреннего государственного аудит и финансового контроля","Ревизионные комиссии"],"c":2},{"n":17,"q":"Какой орган проводит аудит консолидированной финансовой отчетности местного бюджета, аудит финансовой отчетности администраторов бюджетных программ и государственных учреждений, финансируемых из местного бюджета","opts":["Уполномоченный орган внутреннего государственного аудит и финансового контроля","Службы внуреннего аудита","Ревизионные комиссии","Высшая аудиторская палата Республики Казахстан"],"c":2},{"n":18,"q":"Что понимается под аудиторским отчетом по финансовой деятельности","opts":["Документ, содержащий информацию о финансовом положении государственного учреждения на отчетную дату, о финансовом результате его деятельности и движении денежных средств за отчётный период, систематизированная в соответствии с требованиями, установленными законодательством","Документ, содержащий выводы и рекомендации и утверждаемый постановлением Счетного комитета, ревизионной комиссии, приказом руководителя уполномоченного органа по внутреннему государственному аудиту в пределах их полномочий","Документ, содержащий рекомендации по улучшению внутренних процедур, правил, процессов в целях повышения эффективности работы, достижения прямых и конечных результатов деятельности объекта государственного аудита, представляемый первому руководителю центрального государственного органа или акиму области, города республиканского значения, столицы и уполномоченному органу по внутреннему государственному аудиту","Документ, содержащий выраженное в письменной форме мнение о достоверности финансовой отчетности, а также соответствии порядка ведения бухгалтерского учета и составления финансовой отчетности требованиям, установленным законодательством Республики Казахстан"],"c":3},{"n":19,"q":"Аудиторский риск - это:","opts":["все вышеперечисленное","риск выражения государственным аудитором ошибочного аудиторского мнения в случае, когда в финансовой отчетности содержатся существенные искажения","риск, что государственный аудитор придет к ошибочному заключению по причинам, не имеющим отношение к риску, связанному с использованием выборки","риск того, что процедуры, проведенные государственным аудитором с целью сокращения риска до приемлемо низкого уровня, не позволят ему обнаружить существующие искажения, которые могут оказаться существенными либо сами по себе, либо в совокупности с другими искажениями"],"c":1},{"n":20,"q":"Сквозная проверка - это:","opts":["оценка достоверности информации, представленной в финансовой отчетности","проверка внутренних или внешних записей или документов на бумажном, электронном носителе, или в физической проверке актива","отслеживание нескольких операций сквозь всю систему подготовки и представления финансовой отчетности","проверка финансовой информации объекта и его подведомственных организаций за ряд лет"],"c":2},{"n":21,"q":"Консолидированная финансовая отчетность республиканского бюджета– это","opts":["финансовая отчетность местного уполномоченного органа по исполнению бюджета, местных уполномоченных органов по исполнению нижестоящих бюджетов и администраторов местных бюджетных программ, представленная как финансовая отчетность единой организации","финансовая отчетность администратора бюджетных программ и подведомственных ему государственных учреждений, представленная как финансовая отчетность единой организации","финансовая отчетность ведомства центрального уполномоченного органа по исполнению бюджета, осуществляющего функции в сфере исполнения республиканского бюджета и обслуживания исполнения местных бюджетов, и администраторов республиканских бюджетных программ, представленная как финансовая отчетность единой организации","финансовая отчетность администратора бюджетных программ и подведомственных ему государственных учреждений, представленная как финансовая отчетность единой организации"],"c":2},{"n":22,"q":"Консолидированная финансовая отчетность местного уполномоченного органа по исполнению бюджета – это","opts":["финансовая отчетность ведомства центрального уполномоченного органа по исполнению бюджета, осуществляющего функции в сфере исполнения республиканского бюджета и обслуживания исполнения местных бюджетов, и администраторов республиканских бюджетных программ, представленная как финансовая отчетность единой организации","финансовая отчетность местного уполномоченного органа по исполнению бюджета, местных уполномоченных органов по исполнению нижестоящих бюджетов и администраторов местных бюджетных программ, представленная как финансовая отчетность единой организации","финансовая отчетность администратора бюджетных программ и подведомственных ему государственных учреждений, представленная как финансовая отчетность единой организации","финансовая отчетность администратора бюджетных программ и подведомственных ему государственных учреждений, представленная как финансовая отчетность единой организации"],"c":1},{"n":23,"q":"Консолидированная финансовая отчетность администратора бюджетных программ – это","opts":["финансовая отчетность администратора бюджетных программ и подведомственных ему государственных учреждений, представленная как финансовая отчетность единой организации","финансовая отчетность ведомства центрального уполномоченного органа по исполнению бюджета, осуществляющего функции в сфере исполнения республиканского бюджета и обслуживания исполнения местных бюджетов, и администраторов республиканских бюджетных программ, представленная как финансовая отчетность единой организации","финансовая отчетность администратора бюджетных программ и подведомственных ему государственных учреждений, представленная как финансовая отчетность единой организации","финансовая отчетность местного уполномоченного органа по исполнению бюджета, местных уполномоченных органов по исполнению нижестоящих бюджетов и администраторов местных бюджетных программ, представленная как финансовая отчетность единой организации"],"c":0},{"n":24,"q":"Финансовая отчетность государственного учреждения – это","opts":["финансовая отчетность государственного учреждения и подведомственной организации, как отчетность единой организаций","финансовая отчетность государственного учреждения об итогах деятельности за финансовый год","информация об итогах деятельности государственного учреждения за отчетный финансовый год","информация о финансовом положении государственного учреждения на отчетную дату, о финансовом результате его деятельности и движении денежных средств за отчётный период, систематизированная в соответствии с требованиями, установленными законодательством"],"c":3},{"n":25,"q":"Аудит финансовой отчетности проводится в отношении","opts":["консолидированной финансовой отчетности государственных предприятий","консолидированной финансовой отчетности республиканского бюджета","консолидированной финансовой отчетности администратора республиканских бюджетных программ","вышеперечисленное"],"c":1},{"n":26,"q":"Что из нижеперечисленного Не указывается в параграфе - введении (вводном параграфе) аудиторского отчета согласно ISSAI","opts":["перечень ответственных за составление отчетности лиц","перечень компонентов финансовой отчетности (отчетов)","период, за который проверяется отчетность","аспекты (существенные элементы) учетной политики"],"c":0},{"n":27,"q":"Финансовая отчетность состоит из:","opts":["бухгалтерский баланс,      отчет о результатах финансовой деятельности,   отчет о движении денег,    отчет об изменениях чистых активов/капитала,   пояснительная записка.","бухгалтерский баланс,      отчет об использовании бюджетных средств,                   отчет о движении денег,    отчет об изменениях чистых активов/капитала,   пояснительная записка.","бухгалтерский баланс,      отчет об исполнении бюджета,   отчет о движении денег,    отчет об изменениях чистых активов/капитала,   пояснительная записка.","бухгалтерский баланс,      отчет о результатах финансовой деятельности,   отчет об исполнении бюджета,    отчет об изменениях чистых активов/капитала,   пояснительная записка."],"c":0},{"n":28,"q":"Последовательность действий государственного аудитора и ассистента государственного аудитора в процессе проведения аудита финансовой отчетности определяется:","opts":["Законом Республики Казахстан «О государственном аудита и финансовом контроле»","Правилами проведения внешнего государственного аудита и финансового контроля","Общими стандартами государственного аудита и финансового контроля","Процедурным стандартом"],"c":3},{"n":29,"q":"Формирование перечня объектов государственного аудита основывается на системном подходе в соответствии со следующими принципами","opts":["объективность","непрерывность","верно все вышеперечисленное","комплексность"],"c":2},{"n":30,"q":"Перечень объектов государственного аудита включает :","opts":["наименование объекта государственного аудита, тип аудита, наименование аудиторского мероприятия, вид проверки, период охвата государственным аудитом, сроки проведения аудита, планируемые объемы бюджетных средств и активов, охватываемые государственным аудитом","наименование объекта государственного аудита, тип аудита, наименование аудиторского мероприятия, вид проверки, период охвата государственным аудитом,","наименование объекта государственного аудита, период охвата государственным аудитом, сроки проведения аудита, планируемые объемы бюджетных средств и активов, охватываемые государственным аудитом","наименование объекта государственного аудита, тип аудита,  сроки проведения аудита, планируемые объемы бюджетных средств и активов, охватываемые государственным аудитом"],"c":0},{"n":31,"q":"Организация аудиторского мероприятия состоит из следующих  этапов","opts":["подготовительный, планируемый, рабочий, основной.","планируемый, рабочий, основной, заключительный","подготовительный, планируемый, рабочий, основной, заключительный","подготовительный, планируемый, рабочий,  заключительный"],"c":2},{"n":32,"q":"Предварительное изучение объектов государственного аудита, составление плана и программы аудита, аудиторского задания на проведение аудиторского мероприятия - это этап:","opts":["основной","подготовительный","заключительный","рекомендационный"],"c":1},{"n":33,"q":"Проведение аудиторского мероприятия - это этап:","opts":["рекомендационный","заключительный","основной","подготовительный"],"c":2},{"n":34,"q":"Принятие решения и составление документов по результатам внутреннего государственного аудита - это этап:","opts":["заключительный","рекомендационный","основной","подготовительный"],"c":0},{"n":35,"q":"Общий порядок планирования аудиторских мероприятий, включая формы плана и программы аудита определен","opts":["Процедурными стандартами внутреннего государственного аудита и финансового контроля по проведению аудита финансовой отчетности","Правилами проведения внутреннего государственного аудита и финансового контроля","Законом РК «О государственном аудите и финансовом контроле»","Методикой проведения аудита финансовой отчетности"],"c":1},{"n":36,"q":"При проведении аудита финансовой отчетности государственный аудитор оценивает","opts":["достижение целевых показателей деятельности объекта","применение нормативных правовых актов Республики Казахстан по ведению бизнеса","всю деятельность объекта","наличие правовых споров и судебных разбирательств, итоги которых могут повлиять либо уже повлияли на финансовую отчетность"],"c":3},{"n":37,"q":"Общий порядок проведения предварительного изучения деятельности объекта аудита регламентирован","opts":["Законом РК «О государственном аудите и финансовом контроле»","Правилами проведения внутреннего государственного аудита и финансового контроля","Процедурными стандартами внутреннего государственного аудита и финансового контроля по проведению аудита финансовой отчетности","Методикой проведения аудита финансовой отчетности"],"c":1},{"n":38,"q":"Под контрольной средой понимается:","opts":["процессы по выявлению и устранению рисков в ведении хозяйственной деятельности, а также их возможных последствий","контрольные процедуры, направленные на предупреждение или минимизацию рисков, влияющих на достижение целей организации","внутренняя (корпоративная) культура, организационная структура и внутренний свод политик и процедур, предопределяющих качество отчетности и эффективность деятельности государственного органа","процессы, разработанные, внедренные, и осуществляемые лицами, наделенными руководящими полномочиями, руководством объекта и прочим персоналом с целью обеспечения разумной уверенности в достижении целей объекта в контексте надежности финансовой отчетности, эффективности и производительности операций, а также соблюдения законодательства и нормативных актов"],"c":2},{"n":39,"q":"Программа аудита финансовой отчетности не включает:","opts":["перечень законодательной базы аудита","краткое описание деятельности, программы или учреждения, являющихся объектом аудита","стандарты государственного аудита и финансового контроля","цели и масштаб аудита"],"c":2},{"n":40,"q":"Программу аудита финансовой отчетности составляет и утверждает:","opts":["руководитель группы государственного аудита в случаях, когда охвату аудиторским мероприятием подлежат два и более объектов государственного аудита, и утверждает лицо, ответственное за проведение аудиторского мероприятия","государственным аудитором или руководителем группы государственного аудита, согласовывается с лицом, ответственным за проведение аудиторского мероприятия и подписывается руководителем ведомства и его территориальных подразделений","руководитель группы внутреннего государственного аудита или государственный аудитор и утверждает лицо, ответственное  за проведение аудиторского мероприятия","случае проведения аудиторского мероприятия двумя и более участниками, подписывается всеми членами группы государственного аудита и утверждается руководителем группы государственного аудита"],"c":2},{"n":41,"q":"План аудита финансовой отчетности составляет и утверждает:","opts":["руководитель группы государственного аудита в случаях, когда охвату аудиторским мероприятием подлежат два и более объектов государственного аудита, и утверждает лицо, ответственное за проведение аудиторского мероприятия","государственным аудитором или руководителем группы государственного аудита, согласовывается с лицом, ответственным за проведение аудиторского мероприятия и подписывается руководителем ведомства и его территориальных подразделений","случае проведения аудиторского мероприятия двумя и более участниками, подписывается всеми членами группы государственного аудита и утверждается руководителем группы государственного аудита","руководитель группы внутреннего государственного аудита или государственный аудитор и утверждает лицо, ответственное  за проведение аудиторского мероприятия"],"c":0},{"n":42,"q":"Аудиторское задание составляется и подписывается:","opts":["руководитель группы внутреннего государственного аудита или государственный аудитор и утверждает лицо, ответственное  за проведение аудиторского мероприятия","государственным аудитором или руководителем группы государственного аудита, согласовывается с лицом, ответственным за проведение аудиторского мероприятия и подписывается руководителем ведомства и его территориальных подразделений","руководитель группы государственного аудита в случаях, когда охвату аудиторским мероприятием подлежат два и более объектов государственного аудита, и утверждает лицо, ответственное за проведение аудиторского мероприятия","случае проведения аудиторского мероприятия двумя и более участниками, подписывается всеми членами группы государственного аудита и утверждается руководителем группы государственного аудита"],"c":3},{"n":43,"q":"Поручение на проведение аудиторского мероприятия составляется и согласовывается:","opts":["руководитель группы внутреннего государственного аудита или государственный аудитор и утверждает лицо, ответственное  за проведение аудиторского мероприятия","государственным аудитором или руководителем группы государственного аудита, согласовывается с лицом, ответственным за проведение аудиторского мероприятия и подписывается руководителем ведомства и его территориальных подразделений","руководитель группы государственного аудита в случаях, когда охвату аудиторским мероприятием подлежат два и более объектов государственного аудита, и утверждает лицо, ответственное за проведение аудиторского мероприятия","случае проведения аудиторского мероприятия двумя и более участниками, подписывается всеми членами группы государственного аудита и утверждается руководителем группы государственного аудита"],"c":1},{"n":44,"q":"Вопросы полноты и достоверности ведения бухгалтерского учета и составления государственными учреждениями финансовой отчетности, администраторами бюджетных программ консолидированной финансовой отчетности включаются при составлении программы:","opts":["аудита эффективности","экологического аудита","аудита финансовой отчетности","аудита соответствия"],"c":2},{"n":45,"q":"Конкретные программные вопросы, подлежащие охвату в ходе аудиторского мероприятия, сроки их рассмотрения на каждом объекте государственного аудита, распределяемые между участниками группы аудита содержатся в:","opts":["программе аудита","поручении на проведение аудиторского мероприятия","плане аудита","аудиторском задании"],"c":3},{"n":46,"q":"Последовательность проведения аудиторских процедур, необходимая для сбора аудиторских доказательств в соответствии с целями и задачами аудиторского мероприятия - это:","opts":["заключение по аудиту финансовой отчетности","предварительное изучение объекта аудита финансовой отчетности","выполнение аудита финансовой отчетности","планирование аудита финансовой отчетности"],"c":2},{"n":47,"q":"К дополнительным источникам для сбора аудиторских доказательств не относятся:","opts":["информация, полученная из средств массовой информации","официальная статистика","отчеты службы внутреннего аудита","протоколы заседаний, совещаний руководства объекта аудита"],"c":3},{"n":48,"q":"Для оценки рисков существенных искажений, государственный аудитр использует следующие утверждения:","opts":["по классам операций,  по сальдо счетов, по раскрытиям в пояснительной записке к финансовой отчетности","по классам операций, по раскрытиям в пояснительнй записке к финансовой отчетности","по сальдо счетов, по раскрытиям в пояснительнй записке к финансовой отчетности","по классам операций, по сальдо счетов"],"c":0},{"n":49,"q":"К утверждениям по классам операций не относится:","opts":["событие","существование","полнота","точность"],"c":1},{"n":50,"q":"Активы, обязательства и чистые активы/капитал отражены по соответствующим суммам и учтены соответствующим образом - это утверждение:","opts":["оценка и распредление","права и обязательства","классификация","полнота"],"c":0},{"n":51,"q":"Аудиторские доказательства более надежны, если они","opts":["получены из внешних источников; документально подтверждены; полученные документы являются подлинными;","полученные документы являются подлинными","документально подтверждены","получены от внешних источников"],"c":0},{"n":52,"q":"Сбор достоверных доказательств с целью формулирования выводов, на которых основывается мнение государственного аудитора о финансовом положении объекта","opts":["аудиторские риски","аудиторские процедуры","аудиторская выборка","аудиторские доказательства"],"c":1},{"n":53,"q":"Началом проведения аудиторского мероприятия является:","opts":["день подписанния программы аудита финансовой отчетности","день утверждения плана аудита финансовой отчетности","день предъявления поручения на проведение аудиторского мероприятия должностному лицу (лицам) объекта государственного аудита","день утверждения программы аудита финансовой отчетности"],"c":2},{"n":54,"q":"Требование по предоставлению объектом государственного аудита сведений, информации, документов (материалов) передается:","opts":["в день предъявления поручения на проведение аудиторского мероприятия","не позднее пяти  рабочих дней со дня предъявления поручения на проведение аудиторского мероприятия","не позднее двух рабочих дней со дня предъявления поручения на проведение аудиторского мероприятия","не позднее трех рабочих дней со дня предъявления поручения на проведение аудиторского мероприятия"],"c":2},{"n":55,"q":"Решение о приостановлении, возобновлении аудиторского мероприятия, изменении масштаба внутреннего государственного аудита, участников (состава) группы государственного аудита принимается","opts":["руководителем  аудируемого государственного учреждения","руководителем группы государственного аудита","государственным аудитором","руководителем ведомства и его территориальных подразделений и оформляется соответствующим приказом"],"c":3},{"n":56,"q":"При возникновении в ходе аудиторского мероприятия вопросов, не предусмотренных программой аудита, но необходимых для полного изучения предмета аудиторского мероприятия, государственный аудитор по согласованию с руководителем группы государственного аудита информирует в письменном виде","opts":["руководителя группы государственного аудита","руководителя  аудируемого государственного учреждения","лицо, ответственное за проведение аудиторского мероприятия","руководителя ведомства и его территориальных подразделений"],"c":2},{"n":57,"q":"Внесение изменений в план аудита, программу аудита  в ходе проведения аудиторского мероприятия осуществляется","opts":["основании служебной записки руководителя ведомства и его территориальных подразделений на имя руководителя группы государственного аудита при условии внесения изменений в план аудита и программу аудита","основании служебной записки государственного аудитора на имя руководителя группы государственного аудита при условии внесения изменений в план аудита и программу аудита","основании служебной записки руководителя территориального подразделения на имя руководителя группы государственного аудита при условии внесения изменений в план аудита и программу аудита","на основании служебной записки руководителя группы государственного аудита на имя лица, ответственного за проведение аудиторского мероприятия, с указанием обоснований внесения изменений"],"c":3},{"n":58,"q":"Внесение изменений в аудиторское задание  в ходе проведения аудиторского мероприятия осуществляется","opts":["на основании служебной записки руководителя группы государственного аудита на имя лица, ответственного за проведение аудиторского мероприятия, с указанием обоснований внесения изменений","на основании служебной записки руководителя территориального подразделения на имя руководителя группы государственного аудита при условии внесения изменений в план аудита и программу аудита","на основании служебной записки руководителя ведомства и его территориальных подразделений на имя руководителя группы государственного аудита при условии внесения изменений в план аудита и программу аудита","на основании служебной записки государственного аудитора на имя руководителя группы государственного аудита при условии внесения изменений в план аудита и программу аудита"],"c":3},{"n":59,"q":"Сбор фактических данных проводится следующими способами","opts":["единовременно","путем непрерывного процесса, в определенный промежуток времени","все вышеперечисленное верно","в течение всего срока проведения аудиторского мероприятия"],"c":2},{"n":60,"q":"Для  подтверждения достоверности и (или) сбора аудиторских доказательств на предмет фактической поставки товаров, выполнения работ, оказания услуг, государственные аудиторы  совместно с лицом, уполномоченным руководителем объекта государственного аудита, проводят","opts":["встречную проверку","пересчет","инвентаризацию","контрольный обмер (осмотр)"],"c":3},{"n":61,"q":"По итогам контрольного обмера (осмотра) оформляется","opts":["протокол","докладная записка","объяснительная","акт контрольного обмера (осмотра)"],"c":3},{"n":62,"q":"Аналитические процедуры включают:","opts":["изучение взаимосвязи между элементами финасовой отчетности","сопоставление информации за предыдущие периоды","сопоставление показателей элементов финансовой отчетности","верно все вышеперечисленное"],"c":3},{"n":63,"q":"Для выявления рисков при планировании раскрытия информации необычных операций или событий, которые впоследствии оказывают влияние на финансовую отчетность проводятся:","opts":["аналитические процедуры","верно все вышеперечисленное","тестирование средств контроля","процедуры проверки  по существу"],"c":0},{"n":64,"q":"Для получения аудиторских доказательств об эффективности функционирования систем бухгалтерского учета и внутреннего контроля проводятся:","opts":["верно все вышеперечисленное","тестирование средств контроля","процедуры проверки  по существу","аналитические процедуры"],"c":1},{"n":65,"q":"С целью получения аудиторских доказательств о наличии или об отсутствии существенных искажений в финансовой отчетности проводятся:","opts":["аналитические процедуры","процедуры проверки  по существу","верно все вышеперечисленное","тестирование  средств контроля"],"c":1},{"n":66,"q":"Полный состав элементов, из которых производится выборка - это:","opts":["элемент наибольшей стоимости","элемент выборки","стратификация","генеральная совокупность"],"c":3},{"n":67,"q":"Документ, подтверждающий принятие учетной политики в огранизации:","opts":["устав","заявление","протокол","приказ"],"c":3},{"n":68,"q":"Какое из перечисленных доказательств обладает наибольшей степенью надежности для определения реальности сальдо счета 1010 «Касса»","opts":["отчет кассира","мемориальный ордер №1","регистры бухгалтерского учета","акт внеплановой инвентаризации кассы"],"c":3},{"n":69,"q":"Признает ли аудитор правильным исправление ошибочных записей в кассовых и банковских документах","opts":["исправления не допускаются","дополнительной записью","верно 1) и 2)","корректурным способом"],"c":0},{"n":70,"q":"При проверке денежных средств в рамках государственного аудита","opts":["обязательной проверке подлежат все банковские счета объекта аудита","банковские счета объекта аудита проверяются на выборочной основе","аудиту подлежат существенные банковские счета","банковские счета могут не проверяться, если не включены в план и программу аудита"],"c":0},{"n":71,"q":"В учреждении ежемесячно осуществляется сверка сальдо по счету «Денежные средства» с мемориальными-ордерами и ведомостью. Указанная аудиторская процедура важна по причине:","opts":["позволяет обнаружить ошибку при переносе данных в мемориальный  - ордер и ведомость","позволяет сделать вывод о надежности данных по счету «денежные средства» и правильность установления конечного сальдо по данному  счету","определяет правильность заполнения мемориальных-ордеров","позволяет обнаружить злоупотребления"],"c":1},{"n":72,"q":"По результатам аудита консолидированной или отдельной финансовой отчетности принимается положительный аудиторский отчет по финансовой отчетности","opts":["при наличии существенных ошибок","в случае признания руководством допущенных ошибок и принятии мер по их устранению","при отсутствии существенных ошибок","при полном отсутствии ошибок"],"c":2},{"n":73,"q":"Профессиональный скептицизм аудитора, это","opts":["необходимость постоянного наблюдения за возможностью возникновения мошенничества","критическое оценивание полученного аудиторского доказательства","образ мышления, который заставляет аудитора не сомневаться при рассмотрении доказательств и формировании выводов","необходимость выбора наиболее надежного источника доказательств"],"c":1},{"n":74,"q":"Как может быть снижен риск выборки?","opts":["риск выборки может быть снижен путем увеличения размера выборки","риск выборки может быть снижен путем направления дополнительных запросов контрагентам","риск выборки не может быть снижен никакими способами","риск выборки может быть снижен путем уменьшения размера выборки"],"c":0},{"n":75,"q":"В случае, когда ошибка в проверяемой совокупности больше допустимой, аудитор должен","opts":["выдать отрицательное заключение","без промедления должен поставить в известность об этом руководство аудируемой организации","расширить аудиторские процедуры, проверив другие элементы совокупности","отказаться от выражения мнения"],"c":2},{"n":76,"q":"Объектами  государственного аудита и финансового контроля в Республике Казахстан являются","opts":["государственные органы, государственные учреждения, субъекты квазигосударственного сектора, кроме получателей бюджетных средств","государственные органы, государственные учреждения, субъекты квазигосударственного сектора, а также получатели бюджетных средств","государственные органы и государственные учреждения, субъекты реального сектора","субъекты среднего и крупного бизнеса"],"c":1},{"n":77,"q":"Основная цель стратификации генеральной совокупности, это","opts":["увеличение допустимой ошибки выборки","уменьшение количества тестов по существу","распределение генеральной совокупности между ассистентами аудитора","уменьшение риска выборки за счет снижения вариации данных"],"c":3},{"n":78,"q":"Отказ от выражения мнения применяется","opts":["в случаях выявления несущественных ошибок","в случаях выявления существенных ошибок","в случаях неведения бухгалтерского учета либо утраты бухгалтерских документов на объекте государственного аудита","в случаях, когда расходы на получение доказательств, превышают их полезность, а альтернативное получение доказательства сопряжено со значительными затратами времени"],"c":2},{"n":79,"q":"При проведении аудита финансовой отчетности, в случаях неведения бухгалтерского учета либо утраты бухгалтерских документов на объекте государственного аудита","opts":["руководитель органа государственного аудита и финансового контроля направляет предписание с требованием о восстановлении бухгалтерского учета на объекте государственного аудита с определением срока завершения этой работы и принимает решение о временном приостановлении государственного аудита. при этом, по результатам аудита отдельной финансовой отчетности государственным аудитором отчет не выдается","руководитель органа государственного аудита и финансового контроля направляет предписание с требованием о восстановлении бухгалтерского учета на объекте государственного аудита с определением срока завершения этой работы и принимает решение о временном приостановлении государственного аудита при этом, по результатам аудита отдельной финансовой отчетности государственным аудитором выдается аудиторский отчет с оговоркой","верно все вышеперечисленное","руководитель органа государственного аудита и финансового контроля направляет предписание с требованием о восстановлении бухгалтерского учета на объекте государственного аудита с определением срока завершения этой работы и принимает решение о временном приостановлении государственного аудита"],"c":3},{"n":80,"q":"Что отражается в аудиторском отчете по финансовой отчетности","opts":["результаты анализа финансово-хозяйственной деятельности экономического субъекта","мнение о достоверности финансовой отчетности","общие результаты проверки соблюдения законодательства при совершении финансово-хозяйственных операций","прочая информация"],"c":1},{"n":81,"q":"Проверка третьих лиц, которая проводится исключительно по вопросам взаимоотношений с основным объектом государственного аудита в рамках проверяемого вопроса - это","opts":["совместная проверка","параллельная проверка","общая проверка","встречная проверка"],"c":3},{"n":82,"q":"Проверка, проводимая с другими государственными органами, в том числе с высшими органами государственного аудита других стран, самостоятельно по согласованным вопросам и срокам проведения с последующим обменом результатами проверок - это","opts":["параллельная проверка","встречная проверка","общая проверка","совместная проверка"],"c":0},{"n":83,"q":"Какое утверждение в отношении доказательств верно?","opts":["надежность  доказательств в большей степени не зависима от эффективности внутреннего контроля","не принимаются во внимание затраты на получение доказательств","показатели бухгалтерского учета не могут рассматриваться как существенные","нет верного ответа"],"c":0},{"n":84,"q":"Что является для государственного аудитора основанием принимаемого им решения о невозможности осуществления аудита финансовой отчетности","opts":["вакантная должность главного бухгалтера на объекте государственного аудита","в организации не разработан график документооборота","неведение бухгалтерского учета либо утрата бухгалтерских документов на объекте государственного аудита","организации предъявлен иск на крупную сумму за нарушение условий поставки"],"c":2},{"n":85,"q":"Какое из утверждений верно","opts":["верно все вышеперечисленное","аудитор несет ответственность за не обнаружение мошенничества, только если они привели к существенным искажениям финансовой отчетности","аудитор должен планировать аудит финансовой отчетности для обнаружения ошибок и мошенничества, вызванных несоблюдением нормативных актов","аудитор планирует аудит финансовой отчетности независимо от возможных  ошибок и мошенничества и их существенности для финансовой отчетности"],"c":1},{"n":86,"q":"Принципами аудиторских доказательств являются","opts":["полнота и точность","уместность и надежность","достаточность и полнота","достаточность и соответствие"],"c":3},{"n":87,"q":"Критериями аудиторских доказательств являются","opts":["достаточность и соответствие","полнота и точность","уместность и надежность","достаточность и полнота"],"c":2},{"n":88,"q":"Что из нижеперечисленного относится к физическим средствам контроля?","opts":["санкционирование доступа к компьютерным программам и файлам данных","средства контроля, ограничивающие доступ к программам или данным","контрольные проверки вводимых данных","проверка арифметической точности записей"],"c":0},{"n":89,"q":"Между уровнем допустимой ошибки и объемом выборки","opts":["существует прямая зависимость: чем меньше уровень допустимой ошибки, тем меньше объем аудиторской выборки","нет верного ответа","показатели не взаимосвязаны","существует обратная зависимость: чем меньше уровень допустимой ошибки, тем больше необходимо увеличить объем аудиторской выборки"],"c":3},{"n":90,"q":"Государственным аудитором в аудируемом государственном органе собраны следующие доказательства:                                                                                                              1. Анализ фактических затрат, подготовленный персоналом государственного органа;                                                                                                                          2. Выписка   из реестра акционеров, подтверждающая наличие акций в собственности государственного органа;                                                                                  3. Акт инвентаризации запасов, проведенной  с участием государственного аудитора.                                                                                                                Распределить доказательства по степени их значимости","opts":["3, 2, 1","2,  3,  1","1, 2, 3","1, 3, 2"],"c":1},{"n":91,"q":"Если государственный аудитор не получит достаточное и надлежащее аудиторское доказательство о том, что финансовая отчетность не содержит существенные искажения","opts":["государственный аудитор выражает мнение с оговоркой в аудиторском отчете по финансовой отчетности","государственный аудитор  отказывается от выражения мнения","государственный аудитор выражает отрицательное мнение","государственный аудитор выражает безусловно - положительное мнение"],"c":0},{"n":92,"q":"По результатам аудита финансовой отчетности объекта аудита государственный аудитор должен выразить мнение о достоверности отчетности. Аудитор выдает отчет по финансовой отчетности с оговоркой, это означает, что","opts":["выявлены существенные ошибки","за исключением отмеченных в отчете обстоятельств, финансовая отчетность обеспечивает во всех существенных аспектах правдивое и достоверное отражение активов, обязательств, капитала и финансовых результатов, соответствующее основе составления отчетности","в результате возникших обстоятельств аудитор не может выразить мнение о\nфинансовой отчетности субъекта","отчетность составлена так, что она не во всех существенных аспектах правдиво и достоверно отражает активы, обязательства, капитал  и  финансовые результаты субъекта"],"c":0},{"n":93,"q":"Проверка на существенность в виде детального тестирования операций направлена на","opts":["достижение уверенности в надежности учетной системы","выявления отклонения при совершении объектом государственного аудита финансовых и хозяйственных операций от требований норм законодательства Республики Казахстан, актов субъектов квазигосударственного сектора, принятых для их реализации","определение оценки эффективности политики и процедур управления","определения соответствия аудиторским стандартам"],"c":1},{"n":94,"q":"Определить, что из нижеперечисленного отражается в итоговой части аудиторского отчета по финансовой отчетности","opts":["выраженное в письменной форме мнение о достоверности финансовой отчетности, а также соответствии порядка ведения бухгалтерского учета и составления финансовой отчетности требованиям, установленным законодательством Республики Казахстан","результаты анализа финансово-хозяйственной деятельности экономического субъекта","общие результаты проверки соблюдения законодательства при совершении финансово-хозяйственных операций","общие результаты проверки системы внутреннего контроля"],"c":0},{"n":95,"q":"Определите действие аудитора при оценке результатов выборки","opts":["определить генеральную совокупность","экстраполировать   полученные   при   выборке   результаты   на   всю проверяемую совокупность","определить единицу выборочного исследования","увеличить объем выборки"],"c":1},{"n":96,"q":"План аудита финансовой отчетности содержит","opts":["осуществление сплошной или выборочной проверки платежных документов в зависимости от объема операций по счетам","последовательность проведения аудиторских процедур, необходимая для сбора аудиторских доказательств в соответствии с целями и задачами аудиторского мероприятия","цель, сроки и предмет государственного аудита,  выполняемых членами группы государственного аудита","формирование аудиторского мнения о достоверности и полноте информации, отраженной в финансовой отчетности"],"c":2},{"n":97,"q":"Какой аспект должен учитывать аудитор при определении надежности данных в целях разработки процедур проверки по существу?","opts":["опыт управленческого персонала","источник имеющейся информации","наличие ответов по внешним запросам","существенность отклонений отраженных сумм с ожидаемыми значениями"],"c":1},{"n":98,"q":"Ассистент государственного аудитора имеет право","opts":["запрашивать акты и документы, принятые по результатам государственного контроля и надзора, проведенного органами государственного контроля и надзора","проводить инвентаризацию товарно-материальных запасов и иных активов в соответствующем объекте государственного аудита","в пределах своей компетенции требовать от руководителей и других должностных лиц объектов государственного аудита представления письменных объяснений по фактам нарушений, выявленным при формировании перечня объектов государственного аудита на соответствующий год и проведении государственного аудита","запрашивать и получать необходимую документацию"],"c":1},{"n":99,"q":"Если при выполнении аудита аудитор в основном полагается на эффективность средств контроля, то","opts":["при планировании выполнения задания аудитор может снизить количество тестов по существу","руководствуясь принципом профессионального скептицизма, аудитор проведет все запланированные тесты контроля","аудитор может ограничиться проведением аналитических процедур","при разработке и выполнении тестов средств контроля, аудитор должен получить более убедительные аудиторские доказательства"],"c":3},{"n":100,"q":"К аудиторским процедурам выполняемым только на конец периода или после его окончания, относятся","opts":["согласование данных финансовой отчетности с данными бухгалтерского учета; изучение корректировок, сделанных в ходе подготовки финансовой отчетности;  процедуры в ответ на риск того, что на конец периода субъект может заключить противозаконные договоры купли-продажи или операции могут оказаться незавершенными","изучение корректировок, сделанных в ходе подготовки финансовой отчетности","процедуры в ответ на риск того, что на конец периода субъект может заключить противозаконные договоры купли-продажи или операции могут оказаться незавершенными","согласование данных финансовой отчетности с данными бухгалтерского учета"],"c":0},{"n":101,"q":"Методы, приемы и процедуры, установленные руководством объекта аудита, позволяющие выявлять и предупреждать возникновение рисков в состоянии и деятельности объекта аудита - это:","opts":["оценка рисков","система бухгалтерского учета","существенность в аудита","средства внутреннего контроля"],"c":3},{"n":102,"q":"Государственный аудитор рассматривает средства внутреннего контроля для достижения следующих целей:","opts":["нет правильного ответа","верно 1) и 2)","регулярное сопоставление учетных данных по активам и обязательствам с их фактическим наличием, принятие надлежащих мер в отношении любых расхождений","своевременность учета всех операций и событий на счетах бухгалтерского учета в соответствующие отчетные периоды"],"c":1},{"n":103,"q":"Отклонение от эффективного функционирования средств контроля при выполнении тестов средств контроля или искажение при выполнении процедур проверки по существу - это:","opts":["ошибка","мошенничество","злой умысел","непреднамеренное действие"],"c":0},{"n":104,"q":"Государственному аудитору необходимо убедиться, что операции по движению денежных средств описаны надлежащим образом в финансовой отчетности и соответствуют законодательству Республики Казахстан - это критерий  сбора аудиторских доказательств:","opts":["возникновение и существование","оценка и распределение","понятность и соответствие","точность и отсечение"],"c":2},{"n":105,"q":"Государственному аудитору необходимо убедиться, что денежные средства отражены надлежащим образом и распределены в течение отчетного периода:","opts":["возникновение и существование","точность и отсечение","оценка и распределение","понятность и соответствие"],"c":1},{"n":106,"q":"Государственному аудитору необходимо убедиться, что бухгалтерские операции по движению денег возникли у объекта аудита и действительно существуют:","opts":["возникновение и существование","точность и отсечение","оценка и распределение","понятность и соответствие"],"c":0},{"n":107,"q":"Государственному аудитору необходимо убедиться, что денежные средства отражены в правильной оценке и распределены по соответствующим периодам:","opts":["точность и отсечение","понятность и соответствие","оценка и распределение","возникновение и существование"],"c":2},{"n":108,"q":"К критериям сбора аудиторских доказательств при аудите денежных средств не относится:","opts":["возникновение и существование","оценка и распределение","классификация и понятность","точность и отсечение"],"c":2},{"n":109,"q":"Для аудита  плановых назначений и оплаченных обязательств используется карточка аналитического учета по форме:","opts":["292","434","453","294-а"],"c":3},{"n":110,"q":"Результат инвентаризации денежных средств отражается в:","opts":["отчет кассира","акт внеплановой инвентаризации кассы","мемориальный ордер № 2","мемориальный -ордер № 1"],"c":1},{"n":111,"q":"Для обеспечения контроля за зачислением поступлений на КСН республиканского и местных бюджетов соответствующим структурным подразделением уполномоченного органа по исполнению бюджета формируются в ИС \"Казначейство-клиент\" формы отчетов :","opts":["5-20 \"Выписка с контрольного счета наличности\"","контроля использования наличных денег по целевому назначению по форме 453","2-14 \"Отчет по сбору поступлений за месяц\"","4-09 \"Детали периодических обязательств\""],"c":2},{"n":112,"q":"Основанием для записи по возврату платежей текущего финансового года является  отчет формы:","opts":["5-20 \"Выписка с контрольного счета наличности\"","2-14 \"Отчет по сбору поступлений за месяц\"","5-17 \"Реестр восстановлений и переносов\"","4-09 \"Детали периодических обязательств\""],"c":2},{"n":113,"q":"Государственный аудит - это:","opts":["анализ, оценка и проверка эффективности управления и использования бюджетных средств, активов государства и объектов государственного аудита, связанных грантов, государственных и гарантированных государством займов, а также займов, привлекаемых под поручительство государства, в том числе другой, связанной с исполнением бюджета деятельности, основанные на системе управления рисками","независимая и объективная оценка (анализ, мониторинг) эффективности системы внутреннего контроля, надежности и достоверности финансовой и управленческой информации; эффективности деятельности и процессов управления, сохранности активов и соблюдения законодательства Республики Казахстан, проводимой в самом объекте аудит","система мер и процедур, принимаемых руководством государственного органа для достижения результативного, экономичного и эффективного управления государственным органом","система действий по выявлению, фиксации и принятию мер реагирования при выявлении нарушений законодательства в деятельности объекта государственного аудита, требующих устранения последствий и привлечения виновных лиц к ответственности"],"c":0},{"n":114,"q":"Проведение инвентаризации денежных средств в кассе необходимо:","opts":["для подтверждения их фактического наличия и сопоставления с данными бухгалтерского учета","для правильности учета операций по перечислению сумм с денежных счетов","для правильности отражения в учете операций по поступлению и выбытию денежных средств","для выявления расхождений между сравниваемыми показателями"],"c":0},{"n":115,"q":"Наличие у государственных аудиторов необходимого объема знаний и навыков, позволяющих обеспечивать проведение квалифицированного и качественного государственного аудита и финансового контроля, соблюдение стандартов государственного аудита и финансового контроля, правил профессиональной этики, а также выполнение профессионального долга- это принцип:","opts":["достоверность","профессиональная компетентность","прозрачность","конфиденциальность"],"c":1},{"n":116,"q":"Под принципом объективности -  понимается:","opts":["проведение  государственного  аудита и финансового контроля в соответствии с законодательством Республики Казахстан, стандартами аудита и финансового контроля, применение органами государственного аудита и финансового контроля объективного подхода и исключение конфликта интересов при проведении государственного аудита и финансового контроля","обязательство органов внутреннего аудита по сохранности документов, получаемых или составляемых ими в ходе аудита, без права передачи их третьим лицам либо устного разглашения содержащихся в них сведений без согласия первого руководителя государственного органа, за исключением случаев, предусмотренных законодательством Республики Казахстан","недопущение вмешательства, посягающего на независимость органов внутреннего аудита и при проведении аудита","публикация результатов аудита с учетом обеспечения режима секретности, служебной, коммерческой или иной охраняемой законом тайн"],"c":0},{"n":117,"q":"Под принципом конфиденциальности понимается:","opts":["публикация результатов аудита с учетом обеспечения режима секретности, служебной, коммерческой или иной охраняемой законом тайн","проведение  внутреннего  аудита строго в соответствии с законодательством Республики Казахстан, стандартами аудита и контроля, применение органами внутреннего аудита непредвзятого и беспристрастного подхода при проведении аудита","обязательство органов государственного аудита и финансового контроля по сохранности документов, получаемых или составляемых ими в ходе государственного аудита и финансового контроля, без права передачи их третьим лицам либо устного разглашения содержащихся в них сведений, за исключением случаев, предусмотренных законодательством Республики Казахстан","недопущение вмешательства, посягающего на независимость органов внутреннего аудита и при проведении аудита"],"c":2},{"n":118,"q":"Подтверждение результатов государственного аудита аудиторскими доказательствами - это принцип:","opts":["достоверность","прозрачность","гласность","конфиденциальность"],"c":0},{"n":119,"q":"Публикация в средствах массовой информации результатов государственного аудита и финансового контроля с учетом обеспечения режима секретности, служебной, коммерческой или иной охраняемой законом тайны - это принцип:","opts":["достоверность","конфиденциальность","прозрачность","гласность"],"c":3},{"n":120,"q":"В целях обеспечения единого подхода при классификации выявленных нарушений, а также формировании отчетности о результатах их устранения органы государственного аудита и финансового контроля применяют:","opts":["классификатор нарушений","единую методологию проведения аудиторских проверок","единую программу аудита","все вышеперечисленное верно"],"c":0},{"n":121,"q":"Объектами  государственного аудита и финансового контроля в Республике Казахстан являются:","opts":["государственные органы, государственные учреждения, субъекты квазигосударственного сектора, а также получатели бюджетных средств","государственные органы, государственные учреждения, субъекты квазигосударственного сектора, кроме получателей бюджетных средств","субъекты среднего и крупного бизнеса","государственные органы и государственные учреждения, субъекты реального сектора"],"c":0},{"n":122,"q":"Выявленные суммы излишков денежных средств в кассе государственного учреждения являются доходом :","opts":["бюджета","кассира","главного бухгалтера","государственного учреждения"],"c":0},{"n":123,"q":"Основная цель аудита финансовой отчетности:","opts":["выражение мнения о достоверности финансовой отчетности аудируемого государственного учреждения","оценка и анализ внутреннего контроля и внутреннего аудита","выявление нарушений и злоупотреблений в ведении бухгалтерского учета и при составлении финансовой отчетности","выдача государственному учреждению аудиторского заключения, подтверждающего достоверность показателей его годовой финансовой отчетности"],"c":0},{"n":124,"q":"Руководство государственного учреждения  при аудите финансовой отчетности обязано:","opts":["ограничивать круг вопросов, подлежащих аудиту","содействовать аудитору в своевременном и полном проведении аудита","ограничивать объем документов, подлежащих аудиту","ограничивать время проведения аудита"],"c":1},{"n":125,"q":"Приобретение информации о деятельности аудируемого государственного учреждения — это:","opts":["непрерывный процесс сбора, обновления и анализа информации на всех стадиях аудита","процесс сбора информации только при обобщении результатов аудита","процесс сбора информации только в ходе проведения аудиторской проверки","процесс сбора информации  при мониторинге"],"c":0},{"n":126,"q":"Предметом аудита финансовой отчетности является:","opts":["информация, представленная в формах финансовой отчетности, достоверность которой подтверждается в ходе аудита","нормативно-правовые акты, регламентирующие порядок бухгалтерского учета","нормативно-правовые акты, регламентирующие порядок проведения аудита","финансово-хозяйственная деятельность аудируемого государственного учреждения"],"c":0},{"n":127,"q":"Задачей  аудитора при аудите финансовой отчетности является:","opts":["проверить финансовую  отчетность и выразить мнение о ее достоверности","оказать помощь руководству в подготовке финансовой отчетности","создать надлежащие условия сохранности активов государственного учреждения","обнаружить и предотвратить ошибку"],"c":0},{"n":128,"q":"С  какой целью  аудитором используются знания о деятельности аудируемого лица?","opts":["для лучшей  оценки аудиторских доказательств","верно 1)","для планирования аудита и оценки рисков","верно 1) и 2)"],"c":3},{"n":129,"q":"Процесс принятия решения в отношении каждого  государственного учреждения касательно вопросов разработки общей стратегии и тактики аудита с учетом анализа допустимого риска, составлении общего плана, разработке программы и объема аудиторских процедур:","opts":["контроль","проведение","планирование","отчет"],"c":2},{"n":130,"q":"Сбор доказательств,  формирующих основание для аудиторского мнения - это:","opts":["контроль","планирование","проведение(получение аудиторских доказательств)","отчет"],"c":2},{"n":131,"q":"Упорядоченная  система сбора, регистрации и обобщения информации об операциях и событиях индивидуальных предпринимателей и организаций, регламентированная законодательством Республики Казахстан о бухгалтерском учете и финансовой отчетности, а также учетной политикой – это:","opts":["контрольная среда","система внутреннего контроля","система управленческого учета","система бухгалтерского учета"],"c":3},{"n":132,"q":"Какие методы получения аудиторских доказательств используются при оценке систем бухгалтерского учета  и внутреннего контроля?","opts":["детальные тесты","аналитические процедуры","процедуры проверки по существу","тесты средств внутреннего контроля"],"c":3},{"n":133,"q":"Какие методы получения аудиторских доказательств используются для обнаружения существенных искажений в финансовой отчетности (искажение в сальдо счетов или классах операций)?","opts":["наблюдение","тесты средств внутреннего контроля","запрос","процедуры проверки по существу"],"c":3},{"n":134,"q":"Какие методы используются с целью получения аудиторских доказательств существенных искажений в финансовой  отчетности?","opts":["детальные тесты","верно все вышеперечисленное","процедуры проверки по существу","аналитические процедуры"],"c":1},{"n":135,"q":"Совокупность организационных мер, методик и процедур, используемых руководством учреждения в качестве средств для упорядоченного и эффективного ведения финансово-хозяйственной деятельности, обеспечения сохранности активов, выявления, исправления и предотвращения ошибок и искажения информации, а также подготовки достоверной финансовой отчетности - это система:","opts":["маркетинга","управленческого учета","внутреннего контроля","бухгалтерского учета"],"c":2},{"n":136,"q":"Изучая систему внутреннего контроля, аудитор получает достаточные доказательства для","opts":["определения целей, объема и сроков осуществления аудиторских тестов","выражения мнения о системе внутреннего контроля","обоснования конструктивных предложений учреждению по улучшению структуры контроля","создания надлежащих условий сохранности активов учреждения"],"c":1},{"n":137,"q":"Что собой представляет слежение за  процессом или процедурой, выполняемой другими лицами","opts":["Аудиторская процедура «существвание»","Аудиторская процедура «подтверждение»","Аудиторская процедура «наблюдение»","Аудиторская процедура «оценка»"],"c":2},{"n":138,"q":"Чем является аудиторский отчет?","opts":["информация руководству проверяемого государственного учреждения","актом проверки","результатом аудиторской проверки","анализ финансовой отчетности"],"c":2},{"n":139,"q":"Установленная руководством объекта аудита основная часть системы внутреннего контроля, направленная на эффективное управление – это","opts":["информационная система и коммуникации","мониторинг средств контроля","средства внутреннего контроля","контрольная  среда"],"c":2},{"n":140,"q":"Осуществление независимых проверок – тщательный и непрерывный обзор описанных контрольных процедур, а также регулярные управленческие и надзорные действия, в соответствии с ISSAI 1315 – это","opts":["действия по контролю","информационная система и коммуникации","мониторинг средств контроля, осуществляемый руководством учреждения","контрольная среда"],"c":2},{"n":141,"q":"Функционирование информационных систем, связанных с подготовкой финансовой отчетности, обеспечивается:","opts":["актуальным и передовым программным обеспечением","квалифицированным персоналом","верно все вышеперечисленное","исправными и современными техническими средствами"],"c":2},{"n":142,"q":"Какое действие Не осуществляется аудитором на стадии планирования:","opts":["сбор аудиторских доказательств","знакомство с  системой бухгалтерского учета","знакомство с системой внутреннего контроля","знакомство с деятельностью государственного учреждения"],"c":0},{"n":143,"q":"Если пропуск или искажение информации об отдельных активах, обязательствах, доходах, расходах и хозяйственных операциях, а также составляющих капитала (чистые активы) может повлиять на экономические решения пользователей, принятые на основе финансовой отчетности, такая информация считается","opts":["существенной","решение принимает руководитель учреждения","решение принимает аудитор","не существенной"],"c":0},{"n":144,"q":"Аудитор  рассматривает существенность","opts":["только на уровне финансовой отчетности","по согласованию с государственным учреждением","только на уровне сальдо счетов","как на уровне финансовой отчетности, так и по сальдо счетов финансовой отчетности"],"c":3},{"n":145,"q":"Уровень существенности в аудите – это:","opts":["средняя величина, определяемая по специальному расчету","единица выборки","минимально допустимый размер ошибочной суммы, которая рассматривается как несущественная","совокупный размер допустимых искажений в финансовой отчетности не оказывающий влияния на качество решений, принимаемых пользователями на основании анализа этой отчетности"],"c":3},{"n":146,"q":"Аудитор устанавливает приемлемый уровень существенности с целью выявления существенных (с количественной точки зрения) искажений при","opts":["проведении аудита","выдаче аудиторского заключения","мониторинге аудиторской проверки","разработке плана аудита"],"c":3},{"n":147,"q":"Какой показатель из ниже перечисленных, Не используется  для определения уровня существенности:","opts":["чистые активы/капитал","среднесписочная численность","расходы государственного учреждения","всего активы"],"c":1},{"n":148,"q":"Риск того, что аудиторская процедура по существу не позволяет обнаружить искажение сальдо счетов и класса операций, является:","opts":["неотъемлемым риском","риском необнаружения","риском системы контроля","аудиторским риском"],"c":1},{"n":149,"q":"Неотъемлемый риск и риск системы контроля отличаются от риска необнаружения ошибки аудитором тем, что они:","opts":["могут быть изменены по усмотрению аудитора","существуют независимо от проведения аудита финансовой отчетности","могут оцениваться как количественно так и качественно","возникают из-за неправильного применения аудиторских процедур"],"c":1},{"n":150,"q":"Риск существенных искажений - это комбинация рисков:","opts":["аудиторского риска и риска необнаружения","риска необнаружения и риска системы контроля","неотъемлемого риска и риска средств контроля","неотъемлемого риска и риска необнаружения"],"c":2},{"n":151,"q":"Риск средств контроля:","opts":["устанавливается по договоренности между аудируемым лицом и аудитором","рассчитывается по формуле","не исчисляется","определяется на основе тестирования"],"c":3},{"n":152,"q":"Риск того, что аудиторские процедуры приведут к заключению, что по сальдо по счетам имеются существенные искажений, в то время, когда в действительности таких искажений не имеется, является:","opts":["аудиторским риском","риском средств контроля","неотъемлемым риском","риском необнаружения"],"c":3},{"n":153,"q":"Укажите зависимость между уровнем существенности и степенью аудиторского риска:","opts":["чем ниже уровень существенности, тем ниже аудиторский риск","между ними нет прямой зависимости","уровень существенности равен аудиторскому риску","чем выше уровень существенности, тем ниже аудиторский риск"],"c":3},{"n":154,"q":"Риск того, что аудитор выразит ненадлежащее аудиторское мнение в случае, когда финансовая отчетность существенно искажена - это:","opts":["риск существенных искажений","риск системы контроля","аудиторский риск","риск необнаружения"],"c":2},{"n":155,"q":"«Стратификация» применительно к аудиторской выборке - это:","opts":["процесс деления генеральной совокупности на подмножества, каждое из которых представляет собой группу элементов выборки со сходными характеристиками","процесс увеличения совокупности на подмножества, каждое из которых представляет собой группу элементов выборки со сходными характеристиками","случайный отбор тестируемой совокупности","размер совокупности факторов, влияющих на выборку"],"c":0},{"n":156,"q":"Аудиторская выборка - это:","opts":["необнаружение существенных ошибок системой внутреннего контроля","применение аудиторских процедур менее чем ко всем элементам одной статьи отчетности или группы однотипных операций","определение процентного отношения возможного перечня документов, необходимых для осуществления проверки","процедура отбора элементов группы операций или статьи финансовой отчетности"],"c":3},{"n":157,"q":"Риск при аудиторской выборке означает:","opts":["вероятность необнаружения существенных ошибок в процессе проведения выборочной проверки","вероятность необнаружения существенных ошибок системой внутреннего контроля","вероятность применения аудиторских процедур менее чем ко всем элементам одной статьи отчетности или группы однотипных операций","вероятность составления аудитором неверного аудиторского заключения о финансовой отчетности"],"c":0},{"n":158,"q":"Для обеспечения контроля за расходованием бюджетных средств государственным учреждением, территориальным подразделением казначейства формируются отчет формы :","opts":["4-09 \"Детали периодических обязательств\"","контроля использования наличных денег по целевому назначению по форме 453","2-14 \"Отчет по сбору поступлений за месяц\"","5-20 \"Выписка с контрольного счета наличности\""],"c":0},{"n":159,"q":"Статистическая выборка характеризуется:","opts":["случайным отбором элементов выборки и вероятностным подходом для оценки результатов выборки","отбором элементов наибольшей стоимости или ключевых элементов","применением профессионального суждения","вероятностным подходом для оценки результатов выборки"],"c":0},{"n":160,"q":"К Задачам аудита финансовых инвестиций и финансовых обязательств не относится","opts":["проверка правильности начисленной суммы вознаграждений по финансовым обязательствам и достоверности отражения ее в учете","начисление амортизации по долгосрочным активам","проверка правильности оформления и отражения в учете операций по движению финансовых инвестиций и финансовых обязательств в соответствующем периоде","подтверждение достоверности начисления, поступления и отражения в учете доходов по операциям с финансовыми инвестициями и расходов по финансовым обязательствам"],"c":1},{"n":161,"q":"Подготовка и хранение аудиторских документов преследуют следующие основные цели:","opts":["способствует повышению качества аудита","способствует повышению качества аудита и облегчает эффективный обзор и оценку полученного аудиторского доказательства и сделанных выводов до составления аудиторского отчета(заключения)","облегчает эффективный обзор полученного аудиторского доказательства","оценка сделанных выводов до составления аудиторского отчета(заключения)"],"c":1},{"n":162,"q":"От каких факторов зависит форма, содержание и масштаб аудиторской документации?","opts":["характера и масштаба выявленных отклонений, используемой методологии и инструментов аудита","1)-3)","размера и сложности организационной структуры государственного учреждения, характера аудиторских процедур, которые должны быть выполнены","выявленных рисков существенных искажений, значимости полученного аудиторского доказательства"],"c":1},{"n":163,"q":"К целям составления рабочих документов не относится:","opts":["контроль рабочего времени аудита","помощь в привлечении клиентов","обоснование выбора методики и приемов проведения проверки","обеспечение юридической обоснованности проведения аудита"],"c":1},{"n":164,"q":"Целью детального плана аудита является:","opts":["дать рекомендации по устранению выявленных недостатков в ведении бухгалтерского учета","проверить арифметическую точность в документах и расчетах государственного учреждения","надлежащий ответ на идентифицированные и оцененные риски, что снижает аудиторский риск до приемлемо низкого уровня","проверить финансовую  отчетность и выразить мнение о ее достоверности"],"c":2},{"n":165,"q":"При подготовке общего плана аудита необходимо учитывать:","opts":["честность руководства проверяемого государственного учреждения","образование руководства проверяемого государственного учреждения","надежность системы внутреннего контроля","численность учетного персонала проверяемого государственного учреждения"],"c":2},{"n":166,"q":"Набором инструкций для аудитора, выполняющего проверку, а также средством контроля и проверки надлежащего выполнения работы является:","opts":["должностные инструкции","программа аудита","общий план аудита","письмо о проведении аудита"],"c":1},{"n":167,"q":"Что из нижеследующего является примером документальной информации?:","opts":["страница из главной книги, содержащая записи лица, совершившего мошенничество","устное сообщение сотрудника, подтверждающее мошенничество фотография места работы клиента аудиторского задания","письмо от бывшего сотрудника, подтверждающее мошенничество","страница из рабочих документов контролера (аудитора), содержащая расчеты, которые указывают наличие ошибки или нарушения"],"c":0},{"n":168,"q":"Процесс изучения законности, целесообразности и достоверности хозяйственных операций – это:","opts":["изучение хозяйственных операций","изучение выявленных в операциях нарушений","сбор аудиторских доказательств","формулирование аудиторских версий"],"c":2},{"n":169,"q":"Аудиторские доказательства, включающие в себя информацию, полученную от государственного учреждения в письменном или устном виде, – это:","opts":["смешанные аудиторские доказательства","внешние аудиторские доказательства","внутренние аудиторские доказательства","аналитические процедуры"],"c":2},{"n":170,"q":"Проверка арифметической точности первичных документов называется:","opts":["хронологической проверкой","взаимным контролем","подсчетом","подтверждением"],"c":2},{"n":171,"q":"Сбор информации у сотрудников учреждения или за его пределами называется:","opts":["запросом","аналитическими процедурами","встречной проверкой","наблюдением"],"c":0},{"n":172,"q":"Аудиторские доказательства, включающие в себя информацию, полученную от третьих лиц в письменном виде:","opts":["внутренние аудиторские доказательства","смешанные аудиторские доказательства","внешние аудиторские доказательства","полученные самостоятельно аудитором"],"c":2},{"n":173,"q":"Финансовые инвестиции и финансовые обязательства учтены в бухгалтерском учете и отражены в финансовой отчетности и информация по ним раскрыта-  это критерий  сбора аудиторских доказательств:","opts":["оценка и распределение","возникновение и существование","полнота","классификация и понятность"],"c":2},{"n":174,"q":"Основные требования, предъявляемые к рабочей документации,  не включают:","opts":["указание фамилии аудитора, даты, подписи","оценка финансовой отчетности с установленными признаками и критериями","создание отдела внутреннего аудита","отражение информации, относящейся к предыдущему и будущему периоду"],"c":2},{"n":175,"q":"Какой аспект должен учитывать аудитор при определении надежности данных в целях разработки процедур проверки по существу:","opts":["существенность отклонений отраженных сумм с ожидаемыми значениями","опыт управленческого персонала","наличие ответов по внешним запросам","источник имеющейся информации"],"c":3},{"n":176,"q":"Аудиторские процедуры для получения аудиторских доказательств:","opts":["оценка и калькуляция, сверка, повторное выполнение","инспектирование, наблюдение, запрос и подтверждение, пересчет и повторное выполнение, инвентаризация, оценка и калькуляция","инспектирование, наблюдение, запрос и подтверждение, пересчет и повторное выполнение, аналитические процедуры","инспектирование, наблюдение, запрос и подтверждение, инвентаризация, аналитические процедуры и сверка"],"c":2},{"n":177,"q":"Под мошенничеством понимаются преднамеренные действия, повлекшие искажение финансовой отчетности, в том числе:\n1. манипуляции, фальсификации и изменение учетных записей или документов;\n2.  неправомерное использование активов ( хищение или присвоение);\n3.  сокрытие или пропуск информации в учетных записях и документах (операции, не подтвержденные документами или записями в учете);\n4. отражение в учете несуществующих операций (например, списание материалов по подложным документам);\n5.  неправильное применение учетной политики ( в данном случае имеется в виду не ошибки, а преднамеренное искажение).","opts":["1),3), 4)","2) - 5)","3),4), 5)","1) - 5)"],"c":3},{"n":178,"q":"Аудиторские доказательства получают в результате проведения:","opts":["самостоятельных мероприятий, проводимых аудитором по аудиторской проверке","комплекса тестов средств  внутреннего контроля и необходимых процедур проверки по существу","комплекса тестов средств внутреннего контроля","необходимых процедур проверки по существу"],"c":1},{"n":179,"q":"Определите, какое из перечисленных доказательств является самым надежным:","opts":["доказательство законности дебиторской задолженности, полученное путем телефонного подтверждения","устное оповещение аудитора о возникшей дебиторской задолженности","запрос аудитора дебитору и полученное  письменное подтверждение о дебиторской задолженности","доказательство возникновения дебиторской задолженности, представленное  руководителем отдела"],"c":2},{"n":180,"q":"Аудитор оценивает как более надежные  аудиторские доказательства, полученные из:","opts":["внутренних источников","внутренних или внешних источников в зависимости от условий договора с аудируемым учреждением","разговора с руководством аудируемого учреждения","внешних источников"],"c":3},{"n":181,"q":"Детальные тесты, оценивающие правильность отражения операций и остатка средств на счетах бухгалтерского учета, являются одной из форм:","opts":["тестов средств внутреннего контроля","наблюдения","аналитических процедур","процедур проверки по существу"],"c":3},{"n":182,"q":"Какой из способов получения аудиторских доказательств не относится к аналитическим процедурам:","opts":["инспектирование","применение коэффициентов","комплексный анализ с применением статистических методов","простое сравнение"],"c":0},{"n":183,"q":"Детальные тесты, оценивающие правильность отражения операций и остатка средств на счетах бухгалтерского учета, являются одной из форм:","opts":["наблюдения","тестов контроля","аналитических процедур","процедур проверки по существу"],"c":3},{"n":184,"q":"Государственное учреждение не отразило в учете расходы на текущий ремонт. На какое утверждение руководства государственного учреждения при  подготовке финансовой отчетности влияет это нарушение?","opts":["полнота","оценка","существование","права и обязанности"],"c":0},{"n":185,"q":"Какой из способов получения аудиторских доказательств не относится к аналитическим процедурам:","opts":["простое сравнение","применение коэффициентов","комплексный анализ с применением статистических методов","пересчет"],"c":3},{"n":186,"q":"В ходе аудита выявлено, что в кассе организации недостает значительной суммы наличных денежных средств. На какую предпосылку подготовки бухгалтерской отчетности влияет это нарушение?","opts":["права и обязанности","существование","полнота","представление и раскрытие"],"c":1},{"n":187,"q":"При оценке риска используют следующие оценки:","opts":["высокий, средний, низкий;","удовлетворительный; положительный; отрицательный;","удовлетворительный;средний, низкий;","положительный; отрицательный; высокий;"],"c":0},{"n":188,"q":"Какие из перечисленных тестов можно считать тестами контроля?","opts":["сравнение оценки производственных запасов в учете с сопроводительными документами поставщика","осмотр нового оборудования, приобретенного в отчетном периоде","проверка наличия подписей руководителя на расходных кассовых ордерах","проверка специфических статей отчетности"],"c":2},{"n":189,"q":"Отсутствие возможности получения достаточных надлежащих аудиторских доказательств (ограничение объема аудита) может быть следствием:","opts":["препятствий, установленных кредиторами учреждения","верно все вышеперечисленно","препятствий, установленных руководством учреждения","препятствий, установленных дебиторами учреждения"],"c":2},{"n":190,"q":"Для проверки соблюдения утверждения руководства  «оценка» аудитор  должен убедиться в том, что:","opts":["запасы отражены в балансе по соответствующей балансовой стоимости","операции и события, связанные с запасами произошли в отчетном периоде","в учете отражены все запасы","запасы, отраженные в балансе существуют на отчетную дату"],"c":0},{"n":191,"q":"Для проверки соблюдения утверждения руководства  «существование» аудитор должен убедиться в том, что:","opts":["запасы, отраженные в балансе существуют на отчетную дату","операции и события, связанные с запасами произошли в отчетном периоде","запасы отражены в балансе по соответствующей балансовой стоимости","в учете отражены все запасы"],"c":0},{"n":192,"q":"Для проверки соблюдения утверждения руководства  «точность и отсечение»  аудитор должен убедиться в том, что:","opts":["операции и события, связанные с запасами произошли в отчетном периоде","запасы, отраженные в балансе существуют на отчетную дату","в учете отражены все запасы","запасы отражены в балансе по соответствующей балансовой стоимости"],"c":0},{"n":193,"q":"Для проверки соблюдения утверждения руководства  «полнота» аудитор должен убедиться в том, что:","opts":["в учете отражены все запасы","операции и события, связанные с запасами произошли в отчетном периоде","запасы, отраженные в балансе существуют на отчетную дату","запасы отражены в балансе по соответствующей балансовой стоимости"],"c":0},{"n":194,"q":"Что из нижеперечисленного относится к аудиторской процедуре \"пересчет\"?","opts":["проверка арифметической точности записей","санкционирование доступа к компьютерным программам и файлам данных","средства контроля, ограничивающие доступ к программам или данным","контрольные проверки вводимых данных"],"c":0},{"n":195,"q":"Аудиторская процедура «наблюдение» представляет собой:","opts":["физический обзор  или проверка записей, документов или материальных активов","слежение за  процессом или процедурой, выполняемой другими лицами","проверка арифметической точности в документах и расчетах","поиск соответствующей информации у осведомленных лиц внутри предприятия  и вне его"],"c":1},{"n":196,"q":"Аудиторская процедура «запрос и подтверждение» представляет собой:","opts":["проверка арифметической точности в документах и расчетах","поиск соответствующей информации у осведомленных лиц внутри предприятия  и вне его","слежение за  процессом или процедурой, выполняемой другими лицами","физический обзор  или проверка записей, документов или материальных активов"],"c":1},{"n":197,"q":"Аудиторская процедура «пересчет» представляет собой:","opts":["поиск соответствующей информации у осведомленных лиц внутри предприятия и вне его","проверка арифметической точности в документах и расчетах","физический обзор  или проверка записей, документов или материальных активов","слежение за  процессом или процедурой, выполняемой другими лицами"],"c":1},{"n":198,"q":"Аудиторская процедура «инспектирование» представляет собой:","opts":["поиск соответствующей информации у осведомленных лиц внутри предприятия и вне его","слежение за  процессом или процедурой, выполняемой другими лицами","проверка арифметической точности в документах и расчетах","физический обзор  или проверка записей, документов или материальных активов"],"c":3},{"n":199,"q":"Если есть вероятность отражения в учете фиктивных операций, какое утверждение уместно проверить:","opts":["разрешение","возникновение","классификация","полнота"],"c":1},{"n":200,"q":"Какой из перечисленных ниже терминов не относится к предпосылкам подготовки финансовой  отчетности (сделанным руководством аудируемого лица в явной или неявной форме утверждениям, отраженным в финансовой отчетности):","opts":["полнота – определяет, что в финансовой отчетности отсутствуют неучтенные активы, операции или события хозяйственной деятельности, а также нераскрытые статьи","организация – устройство  систем бухгалтерского учета и внутреннего контроля, обеспечивающее предотвращение и (или) обнаружение, а также исправление существенных искажений","существование – предположение что актив или обязательство, отраженное в финансовой отчетности, действительно существуют на отчетную дату","права и обязательства – устанавливает, что актив или обязательство отраженное в финансовой отчетности, относятся к данному учреждению по состоянию на отчетную дату"],"c":1}]</script>
+<script>
+(function(){
+  const RAW = JSON.parse(document.getElementById('quizDataScript').textContent);
+  const LETTERS = ['А','Б','В','Г'];
+  const BLOCK_SIZE = 20;
+
+  // ---------- Supabase ----------
+  const SUPABASE_URL = 'https://jdnpnickqgthtiniyrqv.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpkbnBuaWNrcWd0aHRpbml5cnF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3ODUwNTIsImV4cCI6MjA5OTM2MTA1Mn0.pcOpR_-qmlQ6LZxLHgzLsD_59LxXAE7BEIs-YBOjwxg';
+  const OWNER_EMAIL = 'bota.m12@mail.ru';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentUser = null;
+  let isAdmin = false;
+
+  let order = RAW.map((q,i)=>i);
+  let cursor = 0;
+  let answers = {};     // origIndex -> chosen option index
+  let shuffleOn = false;
+  let reviewSet = [];   // список origIndex для повтора ошибок
+  let inReviewMode = false;
+
+  const $ = (id)=>document.getElementById(id);
+  const authScreen = $('authScreen');
+  const intro = $('intro'), quizScreen = $('quizScreen'), results = $('results'), blockResults = $('blockResults');
+  const adminScreen = $('adminScreen');
+  const startBtn = $('startBtn'), shuffleSwitch = $('shuffleSwitch');
+  const qCounter = $('qCounter'), qText = $('qText'), optionsBox = $('optionsBox');
+  const feedback = $('feedback'), prevBtn = $('prevBtn'), nextBtn = $('nextBtn');
+  const progressFill = $('progressFill');
+  const overlay = $('overlay'), jumpGrid = $('jumpGrid');
+  const jumpOpenBtn = $('jumpOpenBtn'), jumpCloseBtn = $('jumpCloseBtn');
+  const restartBtn = $('restartBtn'), reviewMistakesBtn = $('reviewMistakesBtn');
+  const nextBlockBtn = $('nextBlockBtn'), stopHereBtn = $('stopHereBtn');
+  const resumeBox = $('resumeBox'), resumeText = $('resumeText'), resumeBtn = $('resumeBtn'), discardBtn = $('discardBtn');
+
+  const tabLogin = $('tabLogin'), tabRegister = $('tabRegister');
+  const authEmail = $('authEmail'), authPassword = $('authPassword');
+  const authMsg = $('authMsg'), authSubmitBtn = $('authSubmitBtn');
+  const userChip = $('userChip'), userEmail = $('userEmail'), logoutBtn = $('logoutBtn');
+  const adminLinkBtn = $('adminLinkBtn'), adminBackBtn = $('adminBackBtn'), adminRefreshBtn = $('adminRefreshBtn');
+  const adminTableBody = $('adminTableBody'), adminMsg = $('adminMsg');
+
+  $('statTotal').textContent = RAW.length;
+  $('statBlocks').textContent = Math.ceil(RAW.length / BLOCK_SIZE);
+
+  // ======================================================
+  // AUTH
+  // ======================================================
+  let authMode = 'login';
+
+  function setAuthMode(mode){
+    authMode = mode;
+    tabLogin.classList.toggle('active', mode === 'login');
+    tabRegister.classList.toggle('active', mode === 'register');
+    authSubmitBtn.textContent = mode === 'login' ? 'Войти' : 'Зарегистрироваться';
+    authMsg.className = 'auth-msg';
+    authMsg.textContent = '';
+  }
+  tabLogin.addEventListener('click', ()=> setAuthMode('login'));
+  tabRegister.addEventListener('click', ()=> setAuthMode('register'));
+
+  function showAuthMsg(text, kind){
+    authMsg.className = 'auth-msg show ' + kind;
+    authMsg.textContent = text;
+  }
+
+  authSubmitBtn.addEventListener('click', async ()=>{
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+    if(!email || !password){
+      showAuthMsg('Заполните email и пароль.', 'bad');
+      return;
+    }
+    if(password.length < 6){
+      showAuthMsg('Пароль должен быть не короче 6 символов.', 'bad');
+      return;
+    }
+    authSubmitBtn.disabled = true;
+    try{
+      if(authMode === 'login'){
+        const {error} = await sb.auth.signInWithPassword({email, password});
+        if(error){ showAuthMsg(translateAuthError(error.message), 'bad'); }
+      } else {
+        const {data, error} = await sb.auth.signUp({email, password});
+        if(error){
+          showAuthMsg(translateAuthError(error.message), 'bad');
+        } else if(!data.session){
+          showAuthMsg('Регистрация прошла. Проверьте почту и подтвердите email, затем войдите.', 'good');
+          setAuthMode('login');
+        }
+      }
+    } finally {
+      authSubmitBtn.disabled = false;
+    }
+  });
+
+  function translateAuthError(msg){
+    if(/already registered/i.test(msg)) return 'Этот email уже зарегистрирован — попробуйте войти.';
+    if(/invalid login credentials/i.test(msg)) return 'Неверный email или пароль.';
+    if(/User already registered/i.test(msg)) return 'Этот email уже зарегистрирован — попробуйте войти.';
+    return msg;
+  }
+
+  logoutBtn.addEventListener('click', async ()=>{
+    await sb.auth.signOut();
+  });
+
+  sb.auth.onAuthStateChange((event, session)=>{
+    if(session && session.user){
+      currentUser = session.user;
+      enterApp();
+    } else {
+      currentUser = null;
+      isAdmin = false;
+      leaveApp();
+    }
+  });
+
+  function enterApp(){
+    isAdmin = (currentUser.email || '').toLowerCase() === OWNER_EMAIL.toLowerCase();
+    userEmail.textContent = currentUser.email;
+    userChip.classList.add('show');
+    adminLinkBtn.style.display = isAdmin ? 'inline-block' : 'none';
+    authScreen.classList.remove('active');
+    hideAllScreens();
+    intro.classList.add('active');
+    loadProgress();
+  }
+
+  function leaveApp(){
+    userChip.classList.remove('show');
+    adminLinkBtn.style.display = 'none';
+    hideAllScreens();
+    authScreen.classList.add('active');
+    answers = {};
+    order = RAW.map((q,i)=>i);
+    cursor = 0;
+    resumeBox.style.display = 'none';
+  }
+
+  // ======================================================
+  // PROGRESS PERSISTENCE (Supabase)
+  // ======================================================
+  let savedProgress = null;
+
+  async function saveProgress(){
+    if(inReviewMode || !currentUser) return;
+    try{
+      await sb.from('progress').upsert({
+        user_id: currentUser.id,
+        data: {order, cursor, answers, shuffleOn},
+        updated_at: new Date().toISOString()
+      });
+    }catch(e){ /* сеть недоступна — прогресс просто не сохранится в этот раз */ }
+  }
+
+  async function clearProgress(){
+    if(!currentUser) return;
+    try{ await sb.from('progress').delete().eq('user_id', currentUser.id); }catch(e){}
+  }
+
+  async function loadProgress(){
+    if(!currentUser) return;
+    resumeBox.style.display = 'none';
+    savedProgress = null;
+    try{
+      const {data} = await sb.from('progress').select('data').eq('user_id', currentUser.id).maybeSingle();
+      if(data && data.data){
+        const saved = data.data;
+        if(saved && Array.isArray(saved.order) && saved.order.length === RAW.length){
+          savedProgress = saved;
+          const answeredCount = Object.keys(saved.answers || {}).length;
+          const b = Math.floor(saved.cursor / BLOCK_SIZE) + 1;
+          resumeText.textContent = `Отвечено ${answeredCount} из ${RAW.length} вопросов · остановились на блоке ${b}, вопрос ${saved.cursor % BLOCK_SIZE + 1}.`;
+          resumeBox.style.display = 'block';
+        }
+      }
+    }catch(e){ /* нет сохранённого прогресса или сеть недоступна */ }
+  }
+
+  resumeBtn.addEventListener('click', ()=>{
+    if(!savedProgress) return;
+    order = savedProgress.order;
+    answers = savedProgress.answers;
+    shuffleOn = !!savedProgress.shuffleOn;
+    shuffleSwitch.classList.toggle('on', shuffleOn);
+    cursor = savedProgress.cursor;
+    hideAllScreens();
+    quizScreen.classList.add('active');
+    renderQuestion();
+  });
+
+  discardBtn.addEventListener('click', async ()=>{
+    savedProgress = null;
+    resumeBox.style.display = 'none';
+    await clearProgress();
+  });
+
+  async function recordResult(correct, wrong, pct){
+    if(!currentUser) return;
+    try{
+      await sb.from('results').insert({user_id: currentUser.id, correct, wrong, pct});
+    }catch(e){}
+  }
+
+  // ======================================================
+  // ADMIN PANEL
+  // ======================================================
+  adminLinkBtn.addEventListener('click', ()=>{
+    hideAllScreens();
+    adminScreen.classList.add('active');
+    loadAdminData();
+  });
+  adminBackBtn.addEventListener('click', ()=>{
+    hideAllScreens();
+    intro.classList.add('active');
+  });
+  adminRefreshBtn.addEventListener('click', ()=> loadAdminData());
+
+  async function loadAdminData(){
+    adminMsg.textContent = 'Загрузка…';
+    adminTableBody.innerHTML = '';
+    try{
+      const [{data: profiles, error: e1}, {data: progressRows, error: e2}, {data: resultRows, error: e3}] = await Promise.all([
+        sb.from('profiles').select('*').order('created_at', {ascending:false}),
+        sb.from('progress').select('*'),
+        sb.from('results').select('*').order('finished_at', {ascending:false})
+      ]);
+      if(e1 || e2 || e3){
+        adminMsg.textContent = 'Не удалось загрузить данные. Проверьте, что вы вошли под email владельца.';
+        return;
+      }
+      const progressByUser = {};
+      (progressRows||[]).forEach(r=> progressByUser[r.user_id] = r);
+      const lastResultByUser = {};
+      (resultRows||[]).forEach(r=>{
+        if(!lastResultByUser[r.user_id]) lastResultByUser[r.user_id] = r;
+      });
+
+      adminMsg.textContent = `Всего зарегистрировано: ${(profiles||[]).length}`;
+
+      (profiles||[]).forEach(p=>{
+        const tr = document.createElement('tr');
+        const created = p.created_at ? new Date(p.created_at).toLocaleString('ru-RU') : '—';
+
+        let progressCell = '<span class="badge none">нет попыток</span>';
+        const pr = progressByUser[p.id];
+        if(pr && pr.data){
+          const answered = Object.keys(pr.data.answers || {}).length;
+          const b = Math.floor((pr.data.cursor||0) / BLOCK_SIZE) + 1;
+          progressCell = `<span class="badge mid">${answered}/${RAW.length} · блок ${b}</span>`;
+        }
+
+        let resultCell = '<span class="badge none">не завершал</span>';
+        const res = lastResultByUser[p.id];
+        if(res){
+          const when = res.finished_at ? new Date(res.finished_at).toLocaleString('ru-RU') : '';
+          resultCell = `<span class="badge ok">${res.pct}% (${res.correct}/${res.correct+res.wrong})</span><br><span style="font-size:11px;color:var(--slate);">${when}</span>`;
+        }
+
+        tr.innerHTML = `<td>${escapeHtml(p.email)}</td><td>${created}</td><td>${progressCell}</td><td>${resultCell}</td>`;
+        adminTableBody.appendChild(tr);
+      });
+    }catch(e){
+      adminMsg.textContent = 'Ошибка загрузки данных.';
+    }
+  }
+
+  // ======================================================
+  // QUIZ LOGIC
+  // ======================================================
+  shuffleSwitch.addEventListener('click', ()=>{
+    shuffleOn = !shuffleOn;
+    shuffleSwitch.classList.toggle('on', shuffleOn);
+  });
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function hideAllScreens(){
+    intro.classList.remove('active');
+    quizScreen.classList.remove('active');
+    results.classList.remove('active');
+    blockResults.classList.remove('active');
+    adminScreen.classList.remove('active');
+  }
+
+  function totalBlocks(){ return Math.ceil(order.length / BLOCK_SIZE); }
+  function blockOf(pos){ return Math.floor(pos / BLOCK_SIZE); }
+  function blockRange(b){
+    const start = b*BLOCK_SIZE;
+    const end = Math.min(start+BLOCK_SIZE, order.length);
+    return [start,end];
+  }
+
+  function startQuiz(customOrder){
+    answers = {};
+    inReviewMode = !!customOrder;
+    if(customOrder){
+      order = customOrder;
+    } else {
+      order = RAW.map((q,i)=>i);
+      if(shuffleOn) order = shuffle(order);
+    }
+    cursor = 0;
+    hideAllScreens();
+    quizScreen.classList.add('active');
+    renderQuestion();
+    if(!inReviewMode) saveProgress();
+  }
+
+  function currentQ(){
+    return RAW[order[cursor]];
+  }
+
+  function renderQuestion(){
+    const q = currentQ();
+    const origIdx = order[cursor];
+    const b = blockOf(cursor);
+    const [bStart,bEnd] = blockRange(b);
+    const posInBlock = cursor - bStart + 1;
+    const blockLen = bEnd - bStart;
+
+    qCounter.textContent = `Блок ${b+1} из ${totalBlocks()} · вопрос ${posInBlock} из ${blockLen}`;
+    qText.textContent = q.q;
+    progressFill.style.width = (((cursor - bStart))/blockLen*100)+'%';
+
+    optionsBox.innerHTML = '';
+    feedback.className = 'feedback';
+    feedback.textContent = '';
+
+    const chosen = answers[origIdx];
+    const locked = chosen !== undefined;
+
+    q.opts.forEach((optText, i)=>{
+      const div = document.createElement('button');
+      div.className = 'option' + (locked ? ' locked':'');
+      div.type = 'button';
+
+      const letter = document.createElement('div');
+      letter.className = 'letter';
+      letter.textContent = LETTERS[i];
+
+      const otext = document.createElement('div');
+      otext.className = 'otext';
+      otext.textContent = optText;
+
+      div.appendChild(letter);
+      div.appendChild(otext);
+
+      if(locked){
+        if(i === chosen) div.classList.add('selected');
+        if(q.c >= 0){
+          if(i === q.c) div.classList.add('correct');
+          else if(i === chosen && chosen !== q.c) div.classList.add('wrong');
+          else div.classList.add('dim');
+        } else {
+          if(i === chosen) div.classList.add('selected');
+        }
+        const mark = document.createElement('div');
+        mark.className = 'mark';
+        if(q.c >= 0 && i === q.c) mark.textContent = '✓';
+        else if(i === chosen && chosen !== q.c) mark.textContent = '✕';
+        div.appendChild(mark);
+      } else {
+        div.addEventListener('click', ()=> selectAnswer(origIdx, i));
+      }
+
+      optionsBox.appendChild(div);
+    });
+
+    if(locked) showFeedback(q, chosen);
+
+    const isLastOverall = cursor === order.length - 1;
+    const isLastInBlock = cursor === bEnd - 1;
+
+    nextBtn.disabled = !locked;
+    prevBtn.disabled = cursor === 0;
+
+    if(isLastInBlock){
+      nextBtn.textContent = isLastOverall ? 'Итог тренировки →' : 'Итог блока →';
+    } else {
+      nextBtn.textContent = 'Далее →';
+    }
+  }
+
+  function showFeedback(q, chosen){
+    feedback.classList.add('show');
+    if(q.c < 0){
+      feedback.classList.add('unknown');
+      feedback.textContent = 'В исходном документе верный ответ на этот вопрос не был помечен — проверьте вручную.';
+    } else if(chosen === q.c){
+      feedback.classList.add('good');
+      feedback.textContent = 'Верно.';
+    } else {
+      feedback.classList.add('bad');
+      feedback.textContent = 'Неверно. Правильный вариант — ' + LETTERS[q.c] + '.';
+    }
+  }
+
+  function selectAnswer(origIdx, i){
+    answers[origIdx] = i;
+    renderQuestion();
+    saveProgress();
+  }
+
+  prevBtn.addEventListener('click', ()=>{
+    if(cursor > 0){ cursor--; renderQuestion(); saveProgress(); }
+  });
+
+  nextBtn.addEventListener('click', ()=>{
+    const b = blockOf(cursor);
+    const [,bEnd] = blockRange(b);
+    const isLastInBlock = cursor === bEnd - 1;
+    const isLastOverall = cursor === order.length - 1;
+
+    if(isLastInBlock){
+      if(isLastOverall){
+        showFinalResults();
+      } else {
+        showBlockResults(b);
+      }
+    } else {
+      cursor++;
+      renderQuestion();
+      saveProgress();
+    }
+  });
+
+  startBtn.addEventListener('click', ()=> startQuiz());
+  restartBtn.addEventListener('click', ()=> startQuiz());
+
+  reviewMistakesBtn.addEventListener('click', ()=>{
+    if(reviewSet.length){
+      startQuiz(reviewSet);
+    }
+  });
+
+  nextBlockBtn.addEventListener('click', ()=>{
+    const b = blockOf(cursor);
+    const [,bEnd] = blockRange(b);
+    hideAllScreens();
+    quizScreen.classList.add('active');
+    cursor = bEnd; // первый вопрос следующего блока
+    renderQuestion();
+    saveProgress();
+  });
+
+  stopHereBtn.addEventListener('click', async ()=>{
+    await saveProgress();
+    hideAllScreens();
+    intro.classList.add('active');
+    loadProgress();
+  });
+
+  function computeStats(range){
+    let correct = 0, wrong = 0;
+    const mistakes = [];
+    range.forEach(idx=>{
+      const q = RAW[idx];
+      const chosen = answers[idx];
+      if(q.c < 0) return;
+      if(chosen === q.c) correct++;
+      else { wrong++; mistakes.push(idx); }
+    });
+    return {correct, wrong, mistakes};
+  }
+
+  function renderMistakeList(container, mistakes){
+    container.innerHTML = '';
+    if(mistakes.length === 0){
+      const p = document.createElement('div');
+      p.style.cssText = 'font-size:13.5px;color:var(--slate);';
+      p.textContent = 'Ошибок нет — все отвеченные вопросы верны.';
+      container.appendChild(p);
+      return;
+    }
+    mistakes.forEach(idx=>{
+      const q = RAW[idx];
+      const row = document.createElement('div');
+      row.className = 'rescan-item';
+      row.innerHTML = `<div class="rq">№${q.n}</div><div class="rtext">${escapeHtml(q.q)}</div>`;
+      row.addEventListener('click', ()=>{
+        hideAllScreens();
+        quizScreen.classList.add('active');
+        inReviewMode = false;
+        order = RAW.map((q,i)=>i);
+        cursor = order.indexOf(idx);
+        renderQuestion();
+        saveProgress();
+      });
+      container.appendChild(row);
+    });
+  }
+
+  function showBlockResults(b){
+    const [bStart,bEnd] = blockRange(b);
+    const range = order.slice(bStart, bEnd);
+    const {correct, wrong, mistakes} = computeStats(range);
+    const answered = correct + wrong;
+    const pct = answered ? Math.round(correct/answered*100) : 0;
+
+    $('blockHeadline').textContent = `Блок ${b+1} из ${totalBlocks()} пройден`;
+    $('blockCorrect').textContent = correct;
+    $('blockWrong').textContent = wrong;
+    $('blockPct').textContent = pct + '%';
+    renderMistakeList($('blockRescanList'), mistakes);
+
+    nextBlockBtn.textContent = `Следующий блок (${bEnd+1}–${Math.min(bEnd+BLOCK_SIZE, order.length)}) →`;
+
+    hideAllScreens();
+    blockResults.classList.add('active');
+    progressFill.style.width = '100%';
+  }
+
+  function showFinalResults(){
+    const {correct, wrong, mistakes} = computeStats(order);
+    reviewSet = mistakes;
+    const answered = correct + wrong;
+    const pct = answered ? Math.round(correct/answered*100) : 0;
+
+    $('resCorrect').textContent = correct;
+    $('resWrong').textContent = wrong;
+    $('resPct').textContent = pct + '%';
+    $('resultsHeadline').textContent = pct >= 80 ? 'Отличный результат' : pct >= 50 ? 'Неплохо, есть над чем поработать' : 'Стоит повторить материал';
+    renderMistakeList($('rescanList'), mistakes);
+    reviewMistakesBtn.style.display = mistakes.length ? 'inline-block' : 'none';
+
+    hideAllScreens();
+    results.classList.add('active');
+    progressFill.style.width = '100%';
+    if(!inReviewMode){
+      clearProgress();
+      recordResult(correct, wrong, pct);
+    }
+  }
+
+  function escapeHtml(s){
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  // Jump overlay — показывает все вопросы текущего прохождения
+  function buildJumpGrid(){
+    jumpGrid.innerHTML = '';
+    order.forEach((idx,pos)=>{
+      const q = RAW[idx];
+      const cell = document.createElement('div');
+      cell.className = 'gcell';
+      if(pos === cursor) cell.classList.add('cur');
+      if(answers[idx] !== undefined){
+        if(q.c < 0){}
+        else if(answers[idx] === q.c) cell.classList.add('ok');
+        else cell.classList.add('no');
+      }
+      cell.textContent = q.n;
+      cell.title = `Блок ${blockOf(pos)+1}`;
+      cell.addEventListener('click', ()=>{
+        cursor = pos;
+        renderQuestion();
+        overlay.classList.remove('show');
+        saveProgress();
+      });
+      jumpGrid.appendChild(cell);
+    });
+  }
+
+  jumpOpenBtn.addEventListener('click', ()=>{
+    buildJumpGrid();
+    overlay.classList.add('show');
+  });
+  jumpCloseBtn.addEventListener('click', ()=> overlay.classList.remove('show'));
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) overlay.classList.remove('show'); });
+
+  document.addEventListener('keydown', (e)=>{
+    if(!quizScreen.classList.contains('active')) return;
+    if(e.key === 'ArrowRight' && !nextBtn.disabled) nextBtn.click();
+    if(e.key === 'ArrowLeft' && !prevBtn.disabled) prevBtn.click();
+    if(['1','2','3','4'].includes(e.key)){
+      const origIdx = order[cursor];
+      if(answers[origIdx] === undefined){
+        selectAnswer(origIdx, parseInt(e.key,10)-1);
+      }
+    }
+  });
+
+  // ======================================================
+  // INIT
+  // ======================================================
+  sb.auth.getSession().then(({data})=>{
+    if(data && data.session && data.session.user){
+      currentUser = data.session.user;
+      enterApp();
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
